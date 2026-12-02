@@ -7,8 +7,16 @@ import {
 } from "../hooks/useLocalStorage";
 import { themeWallpaperUrl } from "./wallpaperThemes";
 
-export const WallpaperSource = Schema.Literals(["theme", "custom", "off"]);
+/** "window" shows the desktop through the app instead of a video. */
+export const WallpaperSource = Schema.Literals(["theme", "custom", "window", "off"]);
 export type WallpaperSource = typeof WallpaperSource.Type;
+
+/** Only the Windows and Linux desktop apps create their window with transparency. */
+export function supportsSeeThroughWindow(): boolean {
+  const platform =
+    typeof window === "undefined" ? undefined : window.desktopBridge?.getClientPlatform();
+  return platform === "win32" || platform === "linux";
+}
 
 export const LiveWallpaperSettings = Schema.Struct({
   source: WallpaperSource,
@@ -26,10 +34,10 @@ export const DEFAULT_LIVE_WALLPAPER_SETTINGS: LiveWallpaperSettings = {
   strength: 40,
   pauseWhenUnfocused: true,
 };
-export const MAX_CUSTOM_WALLPAPER_BYTES = 500 * 1024 * 1024;
+const MAX_CUSTOM_WALLPAPER_BYTES = 500 * 1024 * 1024;
 export const CUSTOM_WALLPAPER_TYPES = ["video/mp4", "video/webm"] as const;
 
-export function readLiveWallpaperSettings(): LiveWallpaperSettings {
+function readLiveWallpaperSettings(): LiveWallpaperSettings {
   return readLocalStorageValue(
     LIVE_WALLPAPER_STORAGE_KEY,
     DEFAULT_LIVE_WALLPAPER_SETTINGS,
@@ -37,7 +45,7 @@ export function readLiveWallpaperSettings(): LiveWallpaperSettings {
   );
 }
 
-export function updateLiveWallpaperSettings(patch: Partial<LiveWallpaperSettings>): void {
+function updateLiveWallpaperSettings(patch: Partial<LiveWallpaperSettings>): void {
   writeLocalStorageValue(
     LIVE_WALLPAPER_STORAGE_KEY,
     (current) => ({ ...current, ...patch }),
@@ -140,7 +148,7 @@ export async function removeCustomWallpaperVideo(): Promise<void> {
   }
 }
 
-// Panels that paint the app's base surfaces turn see-through so the video shows behind them.
+// Panels that paint the app's base surfaces turn see-through so the video or desktop shows behind them.
 // Menus, dialogs, and message bubbles keep their solid colors.
 const SEE_THROUGH_TOKENS = [
   ["--background", "--wallpaper-background"],
@@ -155,7 +163,7 @@ let renderQueued = false;
 let reducedMotion: MediaQueryList | null = null;
 
 function wallpaperUrl(settings: LiveWallpaperSettings): string | null {
-  if (settings.source === "off") return null;
+  if (settings.source === "off" || settings.source === "window") return null;
   if (settings.source === "custom" && customVideoUrl !== null) return customVideoUrl;
   return themeWallpaperUrl(appliedThemeId);
 }
@@ -192,7 +200,7 @@ function clearSeeThrough(root: HTMLElement): void {
   for (const [, variable] of SEE_THROUGH_TOKENS) root.style.removeProperty(variable);
 }
 
-function applySeeThrough(root: HTMLElement, strength: number): void {
+function applySeeThrough(root: HTMLElement, strength: number, behind: "video" | "window"): void {
   // The solid colors can only be read while the overrides are off.
   clearSeeThrough(root);
   const computed = getComputedStyle(root);
@@ -204,7 +212,7 @@ function applySeeThrough(root: HTMLElement, strength: number): void {
       root.style.setProperty(variable, `color-mix(in srgb, ${solid} ${opacity}%, transparent)`);
     }
   }
-  root.dataset.wallpaper = "";
+  root.dataset.wallpaper = behind;
 }
 
 function render(): void {
@@ -217,7 +225,11 @@ function render(): void {
   if (url === null) {
     videoElement?.remove();
     videoElement = null;
-    clearSeeThrough(root);
+    if (settings.source === "window" && supportsSeeThroughWindow()) {
+      applySeeThrough(root, settings.strength, "window");
+    } else {
+      clearSeeThrough(root);
+    }
     return;
   }
   if (videoElement === null) {
@@ -225,7 +237,7 @@ function render(): void {
     document.body.prepend(videoElement);
   }
   if (videoElement.getAttribute("src") !== url) videoElement.setAttribute("src", url);
-  applySeeThrough(root, settings.strength);
+  applySeeThrough(root, settings.strength, "video");
   syncPlayback();
 }
 

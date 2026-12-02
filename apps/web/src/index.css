@@ -1646,6 +1646,12 @@ html[data-wallpaper] {
   }
 }
 
+/* See-through window: nothing is painted behind the panels, so the desktop shows through the
+   transparent window the desktop app creates. */
+html[data-wallpaper="window"] {
+  background-color: transparent !important;
+}
+
 /* T3 Chat's panel divider is deliberately pink, and its resize affordance
    keeps that color while hovered. Do not neutralize this branded edge. */
 html[data-theme-id="t3-chat"] [data-app-sidebar] {

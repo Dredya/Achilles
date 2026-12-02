@@ -11,9 +11,11 @@ mkdir -p "$work" /work/cache
 rsync -a --delete \
   --exclude node_modules --exclude .repos --exclude .vite-plus --exclude .t3 \
   --exclude /release --exclude '/apps/*/dist' --exclude '/apps/*/dist-electron' \
-  --exclude '/packages/*/dist' --exclude '/native/*/target' \
+  --exclude '/packages/*/dist' --exclude '/native/*/target' --exclude /.desktop-build.lock \
   /src/ "$work/"
 cd "$work"
+# The host's build lock guards the host checkout, not this copy; only a killed container run leaves one here.
+rm -rf .desktop-build.lock
 
 export CI=true
 export pnpm_config_store_dir=/work/cache/pnpm-store

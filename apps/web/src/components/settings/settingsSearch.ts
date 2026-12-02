@@ -361,7 +361,9 @@ export const SETTINGS_SEARCH_ITEMS = [
     id: "live-wallpaper",
     title: msg("Live wallpaper"),
     to: "/settings/appearance",
-    searchTerms: [msg("video background animated moving theme")],
+    searchTerms: [
+      msg("video background animated moving theme see-through window transparent blur"),
+    ],
   },
   {
     id: "live-wallpaper-video",

@@ -17,6 +17,7 @@ import {
   removeCustomWallpaperVideo,
   setCustomWallpaperVideo,
   subscribeCustomWallpaper,
+  supportsSeeThroughWindow,
   type WallpaperSource,
 } from "../../wallpaper/liveWallpaper";
 import { themeWallpaperUrl } from "../../wallpaper/wallpaperThemes";
@@ -52,8 +53,11 @@ export function LiveWallpaperSection() {
   const sourceLabels: Record<WallpaperSource, string> = {
     theme: gt("Theme's wallpaper"),
     custom: gt("Your video"),
+    window: gt("See-through window"),
     off: gt("Off", { $context: "live wallpaper turned off" }),
   };
+  const seeThroughWindowSupported = supportsSeeThroughWindow();
+  const showsDesktop = settings.source === "window" && seeThroughWindowSupported;
   const strengthRatio =
     (settings.strength - MIN_WALLPAPER_STRENGTH) /
     (MAX_WALLPAPER_STRENGTH - MIN_WALLPAPER_STRENGTH);
@@ -90,8 +94,11 @@ export function LiveWallpaperSection() {
     if (!removed) notifyWallpaperError(gt("Couldn't remove the video"), gt("Try again."));
   };
 
-  const sourceDescription =
-    settings.source === "theme" && !themeHasWallpaper
+  const sourceDescription = showsDesktop
+    ? gt(
+        "Your desktop shows through the app's panels. Windows blurs it; on Linux your compositor decides, and Hyprland blurs it.",
+      )
+    : settings.source === "theme" && !themeHasWallpaper
       ? gt(
           "Play a looping video behind the app. This theme has none: pick Aurora, Nebula, or Daybreak above, or use your own video.",
         )
@@ -120,7 +127,12 @@ export function LiveWallpaperSection() {
                   fileInputRef.current?.click();
                   return;
                 }
-                if (value === "theme" || value === "custom" || value === "off") {
+                if (
+                  value === "theme" ||
+                  value === "custom" ||
+                  value === "off" ||
+                  (value === "window" && seeThroughWindowSupported)
+                ) {
                   update({ source: value });
                 }
               }}
@@ -131,6 +143,9 @@ export function LiveWallpaperSection() {
               <SelectPopup align="end" alignItemWithTrigger={false}>
                 <SelectItem value="theme">{gt("Theme's wallpaper (default)")}</SelectItem>
                 <SelectItem value="custom">{sourceLabels.custom}</SelectItem>
+                {seeThroughWindowSupported ? (
+                  <SelectItem value="window">{sourceLabels.window}</SelectItem>
+                ) : null}
                 <SelectItem value="off">{sourceLabels.off}</SelectItem>
               </SelectPopup>
             </Select>
@@ -174,7 +189,11 @@ export function LiveWallpaperSection() {
       <SettingsRow
         {...searchableSetting("live-wallpaper-strength")}
         devicePreference
-        description={gt("Higher values let more of the wallpaper show through the app's panels.")}
+        description={
+          showsDesktop
+            ? gt("Higher values let more of your desktop show through the app's panels.")
+            : gt("Higher values let more of the wallpaper show through the app's panels.")
+        }
         resetAction={
           settings.strength !== DEFAULT_LIVE_WALLPAPER_SETTINGS.strength ? (
             <SettingResetButton
@@ -216,20 +235,22 @@ export function LiveWallpaperSection() {
         }
       />
 
-      <SettingsRow
-        {...searchableSetting("live-wallpaper-pause")}
-        devicePreference
-        description={gt(
-          "Freeze the wallpaper while you use another app, to save battery and GPU. It always pauses when the window is hidden.",
-        )}
-        control={
-          <Switch
-            checked={settings.pauseWhenUnfocused}
-            onCheckedChange={(checked) => update({ pauseWhenUnfocused: Boolean(checked) })}
-            aria-label={gt("Pause wallpaper when unfocused")}
-          />
-        }
-      />
+      {showsDesktop ? null : (
+        <SettingsRow
+          {...searchableSetting("live-wallpaper-pause")}
+          devicePreference
+          description={gt(
+            "Freeze the wallpaper while you use another app, to save battery and GPU. It always pauses when the window is hidden.",
+          )}
+          control={
+            <Switch
+              checked={settings.pauseWhenUnfocused}
+              onCheckedChange={(checked) => update({ pauseWhenUnfocused: Boolean(checked) })}
+              aria-label={gt("Pause wallpaper when unfocused")}
+            />
+          }
+        />
+      )}
     </SettingsSection>
   );
 }

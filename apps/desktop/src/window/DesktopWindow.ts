@@ -175,6 +175,20 @@ function getInitialWindowBackgroundColor(shouldUseDarkColors: boolean): string {
   return shouldUseDarkColors ? "#000000" : "#ffffff";
 }
 
+// Settings → Live wallpaper can make the main window see-through, and transparency can only be
+// enabled when a window is created, so main windows always have it. The page paints itself opaque
+// unless that setting is on. Windows blurs what is behind; on Linux the compositor decides.
+const SEE_THROUGH_WINDOW_BACKGROUND = "#00000000";
+const seeThroughWindows = new WeakSet<Electron.BrowserWindow>();
+
+function getSeeThroughWindowOptions(
+  platform: NodeJS.Platform,
+): Pick<Electron.BrowserWindowConstructorOptions, "backgroundMaterial" | "transparent"> | null {
+  if (platform === "win32") return { backgroundMaterial: "acrylic" };
+  if (platform === "linux") return { transparent: true };
+  return null;
+}
+
 type DisplayBounds = Pick<Electron.Rectangle, "x" | "y" | "width" | "height">;
 
 // A window snapped to a display edge can be reported 1px past that edge.
@@ -368,7 +382,11 @@ function syncWindowAppearance(
       return;
     }
 
-    window.setBackgroundColor(getInitialWindowBackgroundColor(shouldUseDarkColors));
+    window.setBackgroundColor(
+      seeThroughWindows.has(window)
+        ? SEE_THROUGH_WINDOW_BACKGROUND
+        : getInitialWindowBackgroundColor(shouldUseDarkColors),
+    );
     const { titleBarOverlay } = getWindowTitleBarOptions(shouldUseDarkColors, platform);
     if (hasTitleBarOverlay && typeof titleBarOverlay === "object") {
       window.setTitleBarOverlay(titleBarOverlay);
@@ -490,6 +508,7 @@ export const make = Effect.gen(function* () {
       yield* logWindowWarning("saved main window bounds could not be restored; using defaults");
     }
     if (yield* Ref.get(desktopState.quitting)) return Option.none();
+    const seeThroughOptions = getSeeThroughWindowOptions(environment.platform);
     const window = yield* electronWindow.create({
       ...initialBounds,
       minWidth: DesktopAppSettings.MIN_MAIN_WINDOW_SIZE.width,
@@ -497,7 +516,11 @@ export const make = Effect.gen(function* () {
       show: false,
       autoHideMenuBar: true,
       ...(environment.platform === "darwin" ? { disableAutoHideCursor: true } : {}),
-      backgroundColor: getInitialWindowBackgroundColor(shouldUseDarkColors),
+      backgroundColor:
+        seeThroughOptions === null
+          ? getInitialWindowBackgroundColor(shouldUseDarkColors)
+          : SEE_THROUGH_WINDOW_BACKGROUND,
+      ...seeThroughOptions,
       ...iconOption,
       title: environment.displayName,
       ...getWindowTitleBarOptions(shouldUseDarkColors, environment.platform),
@@ -519,6 +542,7 @@ export const make = Effect.gen(function* () {
       return Option.none();
     }
 
+    if (seeThroughOptions !== null) seeThroughWindows.add(window);
     pendingMainReveals.set(window, Effect.void);
     yield* rendererHistory.register(window.webContents, { surface: "main" });
     if (environment.platform === "darwin") {
