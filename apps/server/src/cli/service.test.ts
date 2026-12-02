@@ -11,6 +11,7 @@ import { Command } from "effect/cli";
 import { afterEach, vi } from "vite-plus/test";
 
 import packageJson from "../../package.json" with { type: "json" };
+import { t3BaseVersion } from "@t3tools/shared/cliRelease";
 import * as BootService from "../cloud/bootService.ts";
 import { resolveHostCliCommand } from "./invocation.ts";
 import { serviceCommand } from "./service.ts";
@@ -69,7 +70,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NetService.layer))("service commands
         error: {
           _tag: "BootServiceDowngradeRefusedError",
           installedVersion: "999.0.0",
-          targetVersion: packageJson.version,
+          targetVersion: t3BaseVersion(packageJson.version),
         },
       },
       // This home's newer state must not ask for --allow-downgrade first.
@@ -253,7 +254,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NetService.layer))("service commands
             ),
           ),
         );
-        expect(output).toContain(`t3@${packageJson.version}`);
+        expect(output).toContain(`t3@${t3BaseVersion(packageJson.version)}`);
         expect(output).toContain(script);
         expect(installOptions).toEqual([]);
       }),

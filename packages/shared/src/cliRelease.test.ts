@@ -1,8 +1,21 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { cliArchiveTarCommand, newestCliReleaseVersion, parseChecksums } from "./cliRelease.ts";
+import {
+  cliArchiveTarCommand,
+  cliReleaseChannelOf,
+  newestCliReleaseVersion,
+  parseChecksums,
+  t3BaseVersion,
+} from "./cliRelease.ts";
 
 describe("cliRelease", () => {
+  it("reads Achilles builds as stable releases of the T3 version they are based on", () => {
+    expect(t3BaseVersion("0.1.13-achilles.2")).toBe("0.1.13");
+    expect(t3BaseVersion("0.1.13")).toBe("0.1.13");
+    expect(t3BaseVersion("0.1.14-nightly.20261202.1")).toBe("0.1.14-nightly.20261202.1");
+    expect(cliReleaseChannelOf("0.1.13-achilles.2")).toBe("stable");
+  });
+
   it("parses sha256sum output including binary-mode markers", () => {
     const checksums = parseChecksums(
       [

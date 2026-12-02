@@ -10,6 +10,7 @@ import { Command, Flag, GlobalFlag, Prompt } from "effect/cli";
 import { FetchHttpClient } from "effect/http";
 
 import packageJson from "../../package.json" with { type: "json" };
+import { t3BaseVersion } from "@t3tools/shared/cliRelease";
 import * as BootService from "../cloud/bootService.ts";
 import * as ServiceProtection from "../cloud/serviceProtection.ts";
 import { compareExactServiceVersions, SERVICE_ENV_FILE } from "../cloud/serviceProtocol.ts";
@@ -18,11 +19,14 @@ import * as ProcessRunner from "../processRunner.ts";
 import { projectLocationFlags, resolveCliAuthConfig } from "./config.ts";
 import { resolveEntryPath, resolveHostCliHint } from "./invocation.ts";
 
+// The service runs an official T3 runtime, which exists only at the T3 part of Achilles' version.
+const T3_RUNTIME_VERSION = t3BaseVersion(packageJson.version);
+
 export const layer = (config: ServerConfig.ServerConfig["Service"]) =>
   BootService.layer({
     baseDir: config.baseDir,
     logsDir: config.logsDir,
-    cliVersion: packageJson.version,
+    cliVersion: T3_RUNTIME_VERSION,
   }).pipe(Layer.provide(ProcessRunner.layer), Layer.provide(FetchHttpClient.layer));
 
 export type ServiceReconcileResult =
@@ -135,11 +139,11 @@ export const reconcileService = Effect.fn("cli.service.reconcile")(function* (op
   if (
     status.installedVersion !== undefined &&
     options?.allowDowngrade !== true &&
-    compareExactServiceVersions(packageJson.version, status.installedVersion) < 0
+    compareExactServiceVersions(T3_RUNTIME_VERSION, status.installedVersion) < 0
   ) {
     return yield* new BootService.BootServiceDowngradeRefusedError({
       installedVersion: status.installedVersion,
-      targetVersion: packageJson.version,
+      targetVersion: T3_RUNTIME_VERSION,
     });
   }
   const plan = yield* service.install(options);
@@ -154,9 +158,9 @@ export function formatServiceChange(
   result: Extract<ServiceReconcileResult, { readonly changed: true }>,
 ): string {
   if (result.plan.handedOff === true) {
-    return `Service update to t3@${packageJson.version} queued. This session will disconnect.\nLog: ${result.plan.logPath}`;
+    return `Service update to t3@${T3_RUNTIME_VERSION} queued. This session will disconnect.\nLog: ${result.plan.logPath}`;
   }
-  return `Service ${result.previouslyInstalled ? "updated" : "installed"} · t3@${packageJson.version}\nLog: ${result.plan.logPath}`;
+  return `Service ${result.previouslyInstalled ? "updated" : "installed"} · t3@${T3_RUNTIME_VERSION}\nLog: ${result.plan.logPath}`;
 }
 
 const MEMORY_CONTROLLER_DISABLED =
@@ -254,7 +258,7 @@ const serviceInstallCommand = Command.make("install", serviceReconcileFlags).pip
         const result = yield* reconcileService({ allowDowngrade: flags.allowDowngrade });
         if (!result.changed) {
           yield* Console.log(
-            `Achilles service is already installed with t3@${packageJson.version} (${yield* resolveEntryPath}).`,
+            `Achilles service is already installed with t3@${T3_RUNTIME_VERSION} (${yield* resolveEntryPath}).`,
           );
           return;
         }
@@ -281,7 +285,7 @@ const serviceUpdateCommand = Command.make("update", serviceReconcileFlags).pipe(
         const result = yield* reconcileService({ allowDowngrade: flags.allowDowngrade });
         if (!result.changed) {
           yield* Console.log(
-            `Achilles service is already using t3@${packageJson.version} (${yield* resolveEntryPath}).`,
+            `Achilles service is already using t3@${T3_RUNTIME_VERSION} (${yield* resolveEntryPath}).`,
           );
           return;
         }
@@ -366,10 +370,10 @@ const serviceStatusCommand = Command.make("status", projectLocationFlags).pipe(
           install: yield* resolveHostCliHint("service install", flags.baseDir),
           restart: yield* resolveHostCliHint("service restart", flags.baseDir),
           update: yield* resolveHostCliHint("update", flags.baseDir, [
-            status.installedVersion ?? packageJson.version,
+            status.installedVersion ?? T3_RUNTIME_VERSION,
           ]),
         };
-        yield* Console.log(formatServiceStatus(status, packageJson.version, commands, protection));
+        yield* Console.log(formatServiceStatus(status, T3_RUNTIME_VERSION, commands, protection));
       }),
     ),
   ),

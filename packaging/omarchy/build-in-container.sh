@@ -36,7 +36,14 @@ version=$(node -p 'require("./apps/desktop/package.json").version')
 find /out -mindepth 1 -delete
 cp "$appimage" /out/Achilles-x86_64.AppImage
 cp packaging/omarchy/README.txt /out/
-sed "s/^pkgver=.*/pkgver=${version//-/_}/" packaging/omarchy/PKGBUILD > /out/PKGBUILD
+# Lets a directly run AppImage update itself from the release.
+cp release/latest-linux.yml /out/
+# pacman sorts 0.1.13_achilles.2 below 0.1.13, so the Achilles build number goes in pkgrel.
+pkgrel=1
+case $version in *-achilles.*) pkgrel=${version##*-achilles.} ;; esac
+base=${version%%-achilles.*}
+sed -e "s/^pkgver=.*/pkgver=${base//-/_}/" -e "s/^pkgrel=.*/pkgrel=${pkgrel}/" \
+  packaging/omarchy/PKGBUILD > /out/PKGBUILD
 
 echo
 echo "Done. Linux build is in release/omarchy:"

@@ -85,6 +85,11 @@ export const CLI_RELEASE_CHANNELS: ReadonlyArray<CliReleaseChannel> = [
   "preview",
 ];
 
+/** Achilles versions are `<T3 Code version>-achilles.<n>`; official T3 runtimes exist only at the T3 part. */
+export function t3BaseVersion(version: string): string {
+  return version.replace(/-achilles\.\d+$/, "");
+}
+
 export function cliReleaseChannelOf(version: string): CliReleaseChannel {
   const channel = /^[^-+]+-(nightly|preview)\.\d{8}\.\d+$/.exec(version)?.[1];
   return channel === "nightly" || channel === "preview" ? channel : "stable";
