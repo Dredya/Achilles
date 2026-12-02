@@ -13,11 +13,9 @@ Achilles keeps everything T3 Code does: it runs your coding agents (Claude Code,
 
 ## What's different from T3 Code
 
-- **New name and icon.** The app, installer, launcher entry and logo say Achilles, and the terminal command is `achilles`.
 - **Live video wallpaper.** Three themes with their own looping video (Aurora, Nebula, Daybreak), or your own MP4/WebM video, shown behind see-through panels. Settings → Appearance → Live wallpaper.
 - **See-through window.** Your desktop shows through the app's panels. Windows 11 blurs it, and on Linux your compositor decides (Hyprland blurs it).
 - **Omarchy / Arch Linux package.** A `PKGBUILD` that installs the app like any other package.
-- **No updates from T3 Code.** Achilles never replaces itself with the official app, and `achilles update` won't install T3 Code releases. New Achilles versions come from this repo's [Releases](../../releases).
 
 ## Install
 
