@@ -22,7 +22,7 @@ Achilles keeps everything T3 Code does: it runs your coding agents (Claude Code,
 Download the files from [Releases](../../releases).
 
 - **Windows:** run `Achilles-<version>-x64.exe`. It isn't code-signed, so Windows may say "Windows protected your PC". Click **More info → Run anyway**.
-- **Omarchy / Arch Linux:** download the AppImage, `PKGBUILD` and `README.txt` into one folder, then run `makepkg -si` there.
+- **Arch Linux:** download the AppImage, `PKGBUILD` and `README.txt` into one folder, then run `makepkg -si` there.
 
 You also need your agent CLIs (Claude Code, Codex, …) installed on the same computer.
 
