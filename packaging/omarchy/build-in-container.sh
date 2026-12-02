@@ -34,7 +34,7 @@ appimage=$(ls release/*.AppImage | head -n 1)
 version=$(node -p 'require("./apps/desktop/package.json").version')
 
 find /out -mindepth 1 -delete
-cp "$appimage" /out/T3-Code-x86_64.AppImage
+cp "$appimage" /out/Achilles-x86_64.AppImage
 cp packaging/omarchy/README.txt /out/
 sed "s/^pkgver=.*/pkgver=${version//-/_}/" packaging/omarchy/PKGBUILD > /out/PKGBUILD
 

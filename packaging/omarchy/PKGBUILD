@@ -1,13 +1,14 @@
-# Installs this custom T3 Code build as a normal Arch package (based on packaging/aur/t3code-bin).
-# In the folder that holds this file and T3-Code-x86_64.AppImage, run:  makepkg -si
-# Remove it later with:  sudo pacman -R t3code-custom
+# Installs Achilles (an unofficial fork of T3 Code) as a normal Arch package
+# (based on packaging/aur/t3code-bin).
+# In the folder that holds this file and Achilles-x86_64.AppImage, run:  makepkg -si
+# Remove it later with:  sudo pacman -R achilles
 
-pkgname=t3code-custom
+pkgname=achilles
 pkgver=0.0.0
 pkgrel=1
-pkgdesc='Customized T3 Code desktop build'
+pkgdesc='Achilles: an unofficial fork of T3 Code, a desktop GUI for coding agents'
 arch=('x86_64')
-url='https://github.com/pingdotgg/t3code'
+url='https://github.com/Dredya/Achilles'
 license=('MIT')
 depends=(
   'alsa-lib' 'at-spi2-core' 'cairo' 'dbus' 'expat' 'gdk-pixbuf2' 'glib2' 'glibc' 'gtk3'
@@ -15,11 +16,12 @@ depends=(
   'libxcomposite' 'libxdamage' 'libxext' 'libxfixes' 'libxkbcommon' 'libxrandr' 'mesa' 'nspr'
   'nss' 'pango' 'systemd-libs' 'xdg-utils' 'zlib'
 )
-provides=("t3code=$pkgver")
-conflicts=('t3code' 't3code-bin' 't3code-nightly-bin')
+# Both register the t3code:// link handler.
+conflicts=('t3code' 't3code-bin' 't3code-nightly-bin' 't3code-custom')
+replaces=('t3code-custom')
 options=('!debug' '!strip')
 
-_appimage='T3-Code-x86_64.AppImage'
+_appimage='Achilles-x86_64.AppImage'
 source=("$_appimage")
 noextract=("$_appimage")
 sha256sums=('SKIP')
@@ -37,27 +39,28 @@ package() {
   chmod 4755 "$pkgdir/opt/$pkgname/chrome-sandbox"
 
   # AppRun does not export APPDIR; the server needs it to keep bundled libs out of agent shells.
-  install -Dm755 /dev/stdin "$pkgdir/usr/bin/t3code" <<'EOF'
+  # Not called `achilles`: the app installs its own `achilles` terminal command on first launch.
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/achilles-desktop" <<'EOF'
 #!/bin/sh
-exec env APPDIR=/opt/t3code-custom /opt/t3code-custom/AppRun "$@"
+exec env APPDIR=/opt/achilles /opt/achilles/AppRun "$@"
 EOF
 
   local icon size_dir
-  for icon in "$srcdir"/squashfs-root/usr/share/icons/hicolor/*/apps/t3code.png; do
-    size_dir="${icon%/apps/t3code.png}"
-    install -Dm644 "$icon" "$pkgdir/usr/share/icons/hicolor/${size_dir##*/}/apps/t3code.png"
+  for icon in "$srcdir"/squashfs-root/usr/share/icons/hicolor/*/apps/achilles.png; do
+    size_dir="${icon%/apps/achilles.png}"
+    install -Dm644 "$icon" "$pkgdir/usr/share/icons/hicolor/${size_dir##*/}/apps/achilles.png"
   done
 
-  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/t3code.desktop" <<'EOF'
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/achilles.desktop" <<'EOF'
 [Desktop Entry]
-Name=T3 Code
+Name=Achilles
 Comment=Desktop GUI for coding agents
-Exec=t3code %U
-TryExec=t3code
+Exec=achilles-desktop %U
+TryExec=achilles-desktop
 Terminal=false
 Type=Application
-Icon=t3code
-StartupWMClass=com.t3tools.T3Code
+Icon=achilles
+StartupWMClass=io.github.dredya.Achilles
 Categories=Development;
 MimeType=x-scheme-handler/t3code;
 EOF
