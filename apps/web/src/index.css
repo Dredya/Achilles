@@ -1612,7 +1612,7 @@ html[data-theme-id] [data-app-sidebar] {
   }
 }
 
-/* Live wallpaper (wallpaper/liveWallpaper.ts): a looping video behind the app. Base surfaces
+/* Live wallpaper (wallpaper/liveWallpaper.ts): a looping video or a photo behind the app. Base surfaces
    take the see-through colors it computes from the solid ones. The body drops the solid color
    syncBrowserChromeTheme paints, which would otherwise cover the video. */
 [data-wallpaper-video] {

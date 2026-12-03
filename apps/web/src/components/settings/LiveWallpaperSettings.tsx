@@ -10,12 +10,13 @@ import {
   CUSTOM_WALLPAPER_TYPES,
   DEFAULT_LIVE_WALLPAPER_SETTINGS,
   getCustomWallpaperName,
+  isCustomWallpaperImage,
   LIVE_WALLPAPER_STORAGE_KEY,
   LiveWallpaperSettings,
   MAX_WALLPAPER_STRENGTH,
   MIN_WALLPAPER_STRENGTH,
-  removeCustomWallpaperVideo,
-  setCustomWallpaperVideo,
+  removeCustomWallpaper,
+  setCustomWallpaper,
   subscribeCustomWallpaper,
   supportsSeeThroughWindow,
   type WallpaperSource,
@@ -52,12 +53,14 @@ export function LiveWallpaperSection() {
 
   const sourceLabels: Record<WallpaperSource, string> = {
     theme: gt("Theme's wallpaper"),
-    custom: gt("Your video"),
+    custom: gt("Your video or photo"),
     window: gt("See-through window"),
     off: gt("Off", { $context: "live wallpaper turned off" }),
   };
   const seeThroughWindowSupported = supportsSeeThroughWindow();
   const showsDesktop = settings.source === "window" && seeThroughWindowSupported;
+  const showsStillImage =
+    settings.source === "custom" && customVideoName !== null && isCustomWallpaperImage();
   const strengthRatio =
     (settings.strength - MIN_WALLPAPER_STRENGTH) /
     (MAX_WALLPAPER_STRENGTH - MIN_WALLPAPER_STRENGTH);
@@ -72,26 +75,29 @@ export function LiveWallpaperSection() {
   const chooseVideo = async (file: File) => {
     const rejection = checkCustomWallpaperFile(file);
     if (rejection === "type") {
-      notifyWallpaperError(gt("Couldn't use that file"), gt("Choose an MP4 or WebM video."));
+      notifyWallpaperError(
+        gt("Couldn't use that file"),
+        gt("Choose an MP4 or WebM video, or a PNG, JPEG, WebP, GIF, or AVIF image."),
+      );
       return;
     }
     if (rejection === "size") {
-      notifyWallpaperError(gt("That video is too large"), gt("Choose a video under 500 MB."));
+      notifyWallpaperError(gt("That file is too large"), gt("Choose a file under 500 MB."));
       return;
     }
-    const saved = await setCustomWallpaperVideo(file).then(
+    const saved = await setCustomWallpaper(file).then(
       () => true,
       () => false,
     );
-    if (!saved) notifyWallpaperError(gt("Couldn't save the video"), gt("Try again."));
+    if (!saved) notifyWallpaperError(gt("Couldn't save the wallpaper"), gt("Try again."));
   };
 
   const removeVideo = async () => {
-    const removed = await removeCustomWallpaperVideo().then(
+    const removed = await removeCustomWallpaper().then(
       () => true,
       () => false,
     );
-    if (!removed) notifyWallpaperError(gt("Couldn't remove the video"), gt("Try again."));
+    if (!removed) notifyWallpaperError(gt("Couldn't remove the wallpaper"), gt("Try again."));
   };
 
   const sourceDescription = showsDesktop
@@ -100,9 +106,9 @@ export function LiveWallpaperSection() {
       )
     : settings.source === "theme" && !themeHasWallpaper
       ? gt(
-          "Play a looping video behind the app. This theme has none: pick Aurora, Nebula, or Daybreak above, or use your own video.",
+          "Show a looping video or a photo behind the app. This theme has none: pick Aurora, Nebula, or Daybreak above, or use your own video or photo.",
         )
-      : gt("Play a looping video behind the app.");
+      : gt("Show a looping video or a photo behind the app.");
 
   return (
     <SettingsSection id="live-wallpaper-section" title={gt("Live wallpaper")}>
@@ -158,7 +164,7 @@ export function LiveWallpaperSection() {
         devicePreference
         description={
           customVideoName === null
-            ? gt("Choose an MP4 or WebM video from this computer. It stays on this device.")
+            ? gt("Choose a video or photo from this computer. It stays on this device.")
             : customVideoName
         }
         control={
@@ -180,7 +186,7 @@ export function LiveWallpaperSection() {
               </Button>
             )}
             <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
-              {customVideoName === null ? gt("Choose video…") : gt("Replace…")}
+              {customVideoName === null ? gt("Choose file…") : gt("Replace…")}
             </Button>
           </div>
         }
@@ -252,7 +258,7 @@ export function LiveWallpaperSection() {
         />
       )}
 
-      {showsDesktop ? null : (
+      {showsDesktop || showsStillImage ? null : (
         <SettingsRow
           {...searchableSetting("live-wallpaper-pause")}
           devicePreference

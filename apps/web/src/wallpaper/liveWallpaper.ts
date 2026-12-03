@@ -8,7 +8,7 @@ import {
 import type { AgentActivity } from "../agentActivity";
 import { themeWallpaperUrl } from "./wallpaperThemes";
 
-/** "window" shows the desktop through the app instead of a video. */
+/** "custom" is the user's own video or photo; "window" shows the desktop through the app instead. */
 export const WallpaperSource = Schema.Literals(["theme", "custom", "window", "off"]);
 export type WallpaperSource = typeof WallpaperSource.Type;
 
@@ -38,7 +38,15 @@ export const DEFAULT_LIVE_WALLPAPER_SETTINGS: LiveWallpaperSettings = {
   pauseWhenUnfocused: true,
 };
 const MAX_CUSTOM_WALLPAPER_BYTES = 500 * 1024 * 1024;
-export const CUSTOM_WALLPAPER_TYPES = ["video/mp4", "video/webm"] as const;
+export const CUSTOM_WALLPAPER_TYPES = [
+  "video/mp4",
+  "video/webm",
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+  "image/avif",
+] as const;
 
 function readLiveWallpaperSettings(): LiveWallpaperSettings {
   return readLocalStorageValue(
@@ -57,7 +65,7 @@ function updateLiveWallpaperSettings(patch: Partial<LiveWallpaperSettings>): voi
   );
 }
 
-// The chosen video can be hundreds of megabytes, so it lives in IndexedDB, on this device only.
+// The chosen file can be hundreds of megabytes, so it lives in IndexedDB, on this device only.
 const DATABASE_NAME = "t3code-live-wallpaper";
 const STORE_NAME = "files";
 const CUSTOM_VIDEO_KEY = "custom";
@@ -108,18 +116,25 @@ function isStoredVideo(value: unknown): value is StoredVideo {
 
 let customVideoName: string | null = null;
 let customVideoUrl: string | null = null;
+let customIsImage = false;
 const customVideoListeners = new Set<() => void>();
 
 function showCustomVideo(video: StoredVideo | null): void {
   if (customVideoUrl !== null) URL.revokeObjectURL(customVideoUrl);
   customVideoUrl = video === null ? null : URL.createObjectURL(video.blob);
   customVideoName = video?.name ?? null;
+  customIsImage = video?.blob.type.startsWith("image/") ?? false;
   for (const listener of customVideoListeners) listener();
   scheduleRender();
 }
 
 export function getCustomWallpaperName(): string | null {
   return customVideoName;
+}
+
+/** Read alongside getCustomWallpaperName; both change together. */
+export function isCustomWallpaperImage(): boolean {
+  return customIsImage;
 }
 
 export function subscribeCustomWallpaper(listener: () => void): () => void {
@@ -136,14 +151,14 @@ export function checkCustomWallpaperFile(file: File): CustomWallpaperRejection |
 }
 
 /** Callers check the file with checkCustomWallpaperFile first. */
-export async function setCustomWallpaperVideo(file: File): Promise<void> {
+export async function setCustomWallpaper(file: File): Promise<void> {
   const video: StoredVideo = { name: file.name, blob: file };
   await runStoreRequest("readwrite", (store) => store.put(video, CUSTOM_VIDEO_KEY));
   showCustomVideo(video);
   updateLiveWallpaperSettings({ source: "custom" });
 }
 
-export async function removeCustomWallpaperVideo(): Promise<void> {
+export async function removeCustomWallpaper(): Promise<void> {
   await runStoreRequest("readwrite", (store) => store.delete(CUSTOM_VIDEO_KEY));
   showCustomVideo(null);
   if (readLiveWallpaperSettings().source === "custom") {
@@ -162,15 +177,36 @@ const SEE_THROUGH_TOKENS = [
 
 let appliedThemeId: string | undefined;
 let agentActivity: AgentActivity = "idle";
-let videoElement: HTMLVideoElement | null = null;
+let mediaElement: HTMLVideoElement | HTMLImageElement | null = null;
 let glowElement: HTMLDivElement | null = null;
 let renderQueued = false;
 let reducedMotion: MediaQueryList | null = null;
 
-function wallpaperUrl(settings: LiveWallpaperSettings): string | null {
+type WallpaperMedia = Readonly<{ url: string; kind: "video" | "image" }>;
+
+function wallpaperMedia(settings: LiveWallpaperSettings): WallpaperMedia | null {
   if (settings.source === "off" || settings.source === "window") return null;
-  if (settings.source === "custom" && customVideoUrl !== null) return customVideoUrl;
-  return themeWallpaperUrl(appliedThemeId);
+  if (settings.source === "custom" && customVideoUrl !== null) {
+    return { url: customVideoUrl, kind: customIsImage ? "image" : "video" };
+  }
+  const url = themeWallpaperUrl(appliedThemeId);
+  return url === null ? null : { url, kind: "video" };
+}
+
+function createMediaElement(kind: WallpaperMedia["kind"]): HTMLVideoElement | HTMLImageElement {
+  const element = kind === "image" ? createImageElement() : createVideoElement();
+  element.tabIndex = -1;
+  element.setAttribute("aria-hidden", "true");
+  element.dataset.wallpaperVideo = "";
+  return element;
+}
+
+function createImageElement(): HTMLImageElement {
+  const image = document.createElement("img");
+  image.alt = "";
+  image.decoding = "async";
+  image.draggable = false;
+  return image;
 }
 
 function createVideoElement(): HTMLVideoElement {
@@ -180,23 +216,20 @@ function createVideoElement(): HTMLVideoElement {
   video.playsInline = true;
   video.preload = "auto";
   video.disablePictureInPicture = true;
-  video.tabIndex = -1;
-  video.setAttribute("aria-hidden", "true");
-  video.dataset.wallpaperVideo = "";
   return video;
 }
 
 function syncPlayback(): void {
-  if (videoElement === null) return;
+  if (!(mediaElement instanceof HTMLVideoElement)) return;
   const settings = readLiveWallpaperSettings();
   const shouldPlay =
     document.visibilityState === "visible" &&
     reducedMotion?.matches !== true &&
     (!settings.pauseWhenUnfocused || document.hasFocus());
-  if (shouldPlay && videoElement.paused) {
-    void videoElement.play().catch(() => undefined);
-  } else if (!shouldPlay && !videoElement.paused) {
-    videoElement.pause();
+  if (shouldPlay && mediaElement.paused) {
+    void mediaElement.play().catch(() => undefined);
+  } else if (!shouldPlay && !mediaElement.paused) {
+    mediaElement.pause();
   }
 }
 
@@ -220,8 +253,8 @@ function syncAgentActivity(root: HTMLElement, settings: LiveWallpaperSettings | 
     glowElement.dataset.wallpaperGlow = "";
   }
   // Right after the video, so it paints above it and below everything else.
-  if (videoElement !== null) {
-    if (videoElement.nextSibling !== glowElement) videoElement.after(glowElement);
+  if (mediaElement !== null) {
+    if (mediaElement.nextSibling !== glowElement) mediaElement.after(glowElement);
   } else if (document.body.firstChild !== glowElement) {
     document.body.prepend(glowElement);
   }
@@ -252,10 +285,10 @@ function render(): void {
   if (typeof document === "undefined" || !document.body) return;
   const root = document.documentElement;
   const settings = readLiveWallpaperSettings();
-  const url = wallpaperUrl(settings);
-  if (url === null) {
-    videoElement?.remove();
-    videoElement = null;
+  const media = wallpaperMedia(settings);
+  if (media === null) {
+    mediaElement?.remove();
+    mediaElement = null;
     if (settings.source === "window" && supportsSeeThroughWindow()) {
       applySeeThrough(root, settings.strength, "window");
       syncAgentActivity(root, settings);
@@ -265,11 +298,13 @@ function render(): void {
     }
     return;
   }
-  if (videoElement === null) {
-    videoElement = createVideoElement();
-    document.body.prepend(videoElement);
+  const wantsImage = media.kind === "image";
+  if (mediaElement === null || mediaElement instanceof HTMLImageElement !== wantsImage) {
+    mediaElement?.remove();
+    mediaElement = createMediaElement(media.kind);
+    document.body.prepend(mediaElement);
   }
-  if (videoElement.getAttribute("src") !== url) videoElement.setAttribute("src", url);
+  if (mediaElement.getAttribute("src") !== media.url) mediaElement.setAttribute("src", media.url);
   applySeeThrough(root, settings.strength, "video");
   syncAgentActivity(root, settings);
   syncPlayback();

@@ -363,14 +363,16 @@ export const SETTINGS_SEARCH_ITEMS = [
     title: msg("Live wallpaper"),
     to: "/settings/appearance",
     searchTerms: [
-      msg("video background animated moving theme see-through window transparent blur"),
+      msg("video photo image background animated moving theme see-through window transparent blur"),
     ],
   },
   {
     id: "live-wallpaper-video",
-    title: msg("Your video"),
+    title: msg("Your video or photo"),
     to: "/settings/appearance",
-    searchTerms: [msg("wallpaper custom mp4 webm upload file background")],
+    searchTerms: [
+      msg("wallpaper custom mp4 webm image photo picture png jpg upload file background"),
+    ],
   },
   {
     id: "live-wallpaper-strength",
