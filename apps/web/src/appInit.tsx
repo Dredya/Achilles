@@ -39,7 +39,9 @@ import {
 import { startDefaultThemeAdoption } from "./hooks/useDefaultTheme";
 import { startEnvironmentThemeRepaint } from "./hooks/useEnvironmentTheme";
 import { startThemeBackground } from "./themeBackground";
-import { startLiveWallpaper } from "./wallpaper/liveWallpaper";
+import { setWallpaperAgentActivity, startLiveWallpaper } from "./wallpaper/liveWallpaper";
+import { subscribeAgentActivity } from "./agentActivity";
+import { startTaskbarProgress } from "./taskbarProgress";
 import { readLocalStorageValue, subscribeLocalStorageKey } from "./hooks/useLocalStorage";
 import { startHostEnvironmentLookup } from "./state/primaryEnvironment";
 import {
@@ -321,6 +323,11 @@ export function startAppServices(): AppRouter {
   startLegacyThreadMigrationToast();
   startPermissionUpdateNotices(router);
   startThreadNotifications(appAtomRegistry, router);
+  const showTaskbarProgress = startTaskbarProgress();
+  subscribeAgentActivity(appAtomRegistry, (activity) => {
+    setWallpaperAgentActivity(activity);
+    showTaskbarProgress(activity);
+  });
   startGuideRunNotifications(appAtomRegistry, router);
   if (isElectron) startDesktopUpdateLaunchNotice();
 

@@ -1120,6 +1120,10 @@ export const DesktopAppleSpeechTranscribeInputSchema = Schema.Struct({
   pcm: Schema.Uint8Array,
 });
 
+/** What the agents are doing, shown on the Windows taskbar icon. */
+export const DesktopTaskbarProgress = Schema.Literals(["idle", "working", "attention", "failed"]);
+export type DesktopTaskbarProgress = typeof DesktopTaskbarProgress.Type;
+
 export const SystemSettingsPaneSchema = Schema.Literals(["full-disk-access"]);
 export type SystemSettingsPane = typeof SystemSettingsPaneSchema.Type;
 
@@ -1133,6 +1137,7 @@ export interface DesktopBridge {
   restartAudioService?: () => Promise<boolean>;
   setNotificationBadge: (badge: { count: number; image: string | null }) => Promise<void>;
   onNotificationBadgeClear: (listener: () => void) => () => void;
+  setTaskbarProgress?: (state: DesktopTaskbarProgress) => Promise<void>;
   onTrackpadScrollBegin: (listener: () => void) => () => void;
   onTrackpadScrollEnd: (listener: () => void) => () => void;
   /**

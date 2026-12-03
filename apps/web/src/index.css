@@ -1652,6 +1652,88 @@ html[data-wallpaper="window"] {
   background-color: transparent !important;
 }
 
+/* Agent reactions (agentActivity.ts): the video dims while every agent is idle, a soft glow
+   rises while one works, and it pulses once when one needs you or fails. Each change fades or
+   pulses once; nothing repaints continuously. */
+html[data-wallpaper="video"] {
+  background-color: var(--wallpaper-canvas) !important;
+}
+
+[data-wallpaper-video] {
+  transition: opacity 1200ms ease;
+}
+
+html[data-agent-activity="idle"] [data-wallpaper-video] {
+  opacity: 0.6;
+}
+
+[data-wallpaper-glow] {
+  --wallpaper-glow-color: var(--primary);
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    130% 75% at 50% 100%,
+    color-mix(in srgb, var(--wallpaper-glow-color) 60%, transparent),
+    transparent 70%
+  );
+  transition: opacity 1200ms ease;
+}
+
+html[data-agent-activity="working"] [data-wallpaper-glow] {
+  opacity: 0.7;
+}
+
+/* Two keyframe names, so going from one alert straight to the other pulses again. */
+html[data-agent-activity="attention"] [data-wallpaper-glow] {
+  --wallpaper-glow-color: var(--warning);
+  opacity: 0.6;
+  animation: wallpaper-attention-pulse 1600ms ease-out 1;
+}
+
+html[data-agent-activity="failed"] [data-wallpaper-glow] {
+  --wallpaper-glow-color: var(--destructive);
+  opacity: 0.6;
+  animation: wallpaper-failed-pulse 1600ms ease-out 1;
+}
+
+@keyframes wallpaper-attention-pulse {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.6;
+  }
+}
+
+@keyframes wallpaper-failed-pulse {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-wallpaper-video],
+  [data-wallpaper-glow] {
+    transition: none;
+  }
+
+  html[data-agent-activity] [data-wallpaper-glow] {
+    animation: none;
+  }
+}
+
 /* T3 Chat's panel divider is deliberately pink, and its resize affordance
    keeps that color while hovered. Do not neutralize this branded edge. */
 html[data-theme-id="t3-chat"] [data-app-sidebar] {

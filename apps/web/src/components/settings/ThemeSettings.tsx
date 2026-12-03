@@ -1,3 +1,4 @@
+import { OMARCHY_THEME_ID } from "@t3tools/contracts";
 import {
   CheckIcon,
   CopyIcon,
@@ -856,7 +857,11 @@ export function ThemeLibrary({
               })
             }
             onUse={() => {
-              const half = singleAppearanceOf(environmentTheme);
+              // Omarchy switches between light and dark themes, so it can't fill only one half.
+              const half =
+                environmentTheme.id === OMARCHY_THEME_ID
+                  ? null
+                  : singleAppearanceOf(environmentTheme);
               if (half === null) persistTheme(environmentTheme.id);
               else assignHalf(half, environmentTheme.id);
             }}

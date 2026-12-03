@@ -5,6 +5,7 @@ import {
   subscribeLocalStorageKey,
   writeLocalStorageValue,
 } from "../hooks/useLocalStorage";
+import type { AgentActivity } from "../agentActivity";
 import { themeWallpaperUrl } from "./wallpaperThemes";
 
 /** "window" shows the desktop through the app instead of a video. */
@@ -23,6 +24,8 @@ export const LiveWallpaperSettings = Schema.Struct({
   /** How much of the wallpaper shows through the app's panels, in percent. */
   strength: Schema.Number,
   pauseWhenUnfocused: Schema.Boolean,
+  /** Dim while agents are idle, glow while they work, pulse once when one needs you. Absent means on. */
+  reactToAgents: Schema.optionalKey(Schema.Boolean),
 });
 export type LiveWallpaperSettings = typeof LiveWallpaperSettings.Type;
 
@@ -158,7 +161,9 @@ const SEE_THROUGH_TOKENS = [
 ] as const;
 
 let appliedThemeId: string | undefined;
+let agentActivity: AgentActivity = "idle";
 let videoElement: HTMLVideoElement | null = null;
+let glowElement: HTMLDivElement | null = null;
 let renderQueued = false;
 let reducedMotion: MediaQueryList | null = null;
 
@@ -198,6 +203,29 @@ function syncPlayback(): void {
 function clearSeeThrough(root: HTMLElement): void {
   delete root.dataset.wallpaper;
   for (const [, variable] of SEE_THROUGH_TOKENS) root.style.removeProperty(variable);
+  root.style.removeProperty("--wallpaper-canvas");
+}
+
+// The glow sits between the wallpaper and the panels. It only fades or pulses once per change.
+function syncAgentActivity(root: HTMLElement, settings: LiveWallpaperSettings | null): void {
+  if (settings === null || settings.reactToAgents === false) {
+    glowElement?.remove();
+    glowElement = null;
+    delete root.dataset.agentActivity;
+    return;
+  }
+  if (glowElement === null) {
+    glowElement = document.createElement("div");
+    glowElement.setAttribute("aria-hidden", "true");
+    glowElement.dataset.wallpaperGlow = "";
+  }
+  // Right after the video, so it paints above it and below everything else.
+  if (videoElement !== null) {
+    if (videoElement.nextSibling !== glowElement) videoElement.after(glowElement);
+  } else if (document.body.firstChild !== glowElement) {
+    document.body.prepend(glowElement);
+  }
+  root.dataset.agentActivity = agentActivity;
 }
 
 function applySeeThrough(root: HTMLElement, strength: number, behind: "video" | "window"): void {
@@ -212,6 +240,9 @@ function applySeeThrough(root: HTMLElement, strength: number, behind: "video" | 
       root.style.setProperty(variable, `color-mix(in srgb, ${solid} ${opacity}%, transparent)`);
     }
   }
+  // A dimmed video fades toward the theme's own background, not toward a transparent window.
+  const canvas = computed.getPropertyValue("--background").trim();
+  if (canvas !== "") root.style.setProperty("--wallpaper-canvas", canvas);
   root.dataset.wallpaper = behind;
 }
 
@@ -227,8 +258,10 @@ function render(): void {
     videoElement = null;
     if (settings.source === "window" && supportsSeeThroughWindow()) {
       applySeeThrough(root, settings.strength, "window");
+      syncAgentActivity(root, settings);
     } else {
       clearSeeThrough(root);
+      syncAgentActivity(root, null);
     }
     return;
   }
@@ -238,6 +271,7 @@ function render(): void {
   }
   if (videoElement.getAttribute("src") !== url) videoElement.setAttribute("src", url);
   applySeeThrough(root, settings.strength, "video");
+  syncAgentActivity(root, settings);
   syncPlayback();
 }
 
@@ -251,6 +285,13 @@ function scheduleRender(): void {
 /** Called whenever a theme's colors are applied, so the see-through panels follow them. */
 export function applyLiveWallpaperTheme(themeId: string | undefined): void {
   appliedThemeId = themeId;
+  scheduleRender();
+}
+
+/** Called whenever what the agents are doing changes. */
+export function setWallpaperAgentActivity(activity: AgentActivity): void {
+  if (activity === agentActivity) return;
+  agentActivity = activity;
   scheduleRender();
 }
 

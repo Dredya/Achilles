@@ -39,6 +39,7 @@ import * as Stream from "effect/Stream";
 import { lock } from "proper-lockfile";
 
 import * as ServerConfig from "./config.ts";
+import { omarchyCurrentDir, readOmarchyTheme } from "./omarchyTheme.ts";
 import * as ServerSettings from "./serverSettings.ts";
 import { watchDirectoryPath } from "./watchDirectoryReplacements.ts";
 
@@ -355,10 +356,16 @@ const make = Effect.gen(function* () {
 
   const refresh = refreshSemaphore.withPermits(1)(
     Effect.gen(function* () {
-      const themes = yield* readPublishedThemes(
+      const fromFiles = yield* readPublishedThemes(
         environmentThemesDir,
         Ref.set(pathMissing, true),
       ).pipe(Effect.provideService(FileSystem.FileSystem, fs));
+      // Omarchy's current colors, unless a published file already uses its id.
+      const omarchy = readOmarchyTheme(readThemeFileGuarded);
+      const themes =
+        omarchy === null || fromFiles.some((theme) => theme.id === omarchy.id)
+          ? fromFiles
+          : [...fromFiles, omarchy];
       // Compare the whole value so new fields cannot silently miss republishes.
       const [changed, next] = yield* Ref.modify(
         published,
@@ -395,10 +402,14 @@ const make = Effect.gen(function* () {
       }),
     );
 
-  const watchEvents = watchDirectoryPath(
-    environmentThemesDir,
-    watchDirectory(environmentThemesDir),
-    Ref.getAndSet(pathMissing, false),
+  const watchEvents = Stream.merge(
+    watchDirectoryPath(
+      environmentThemesDir,
+      watchDirectory(environmentThemesDir),
+      Ref.getAndSet(pathMissing, false),
+    ),
+    // Ends at once where Omarchy is not installed.
+    watchDirectory(omarchyCurrentDir()),
   ).pipe(
     // A save emits several events, and fs.watch can fire before content is flushed.
     Stream.debounce(Duration.millis(100)),

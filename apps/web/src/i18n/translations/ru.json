@@ -13316,5 +13316,15 @@
   "382b615b546b7648": "video background animated moving theme see-through window transparent blur",
   "2c7b5037d993bd65": "wallpaper custom mp4 webm upload file background",
   "f3f829389487ca5e": "wallpaper see-through transparent panels opacity",
-  "72784022f87f91be": "wallpaper battery performance gpu focus"
+  "72784022f87f91be": "wallpaper battery performance gpu focus",
+  "108d531aed094b63": "Dim the wallpaper while every agent is idle, glow while one works, and pulse once when one needs you or fails.",
+  "f2c7cc3974656125": "React to agents",
+  "e4431c053cfdb207": "Color the taskbar icon by what your agents are doing: green while one works, yellow when one needs you, red when one failed.",
+  "705683afb1fb5f74": "Taskbar progress",
+  "60b59d94004bc383": "wallpaper glow pulse dim working idle approval failed status",
+  "a02dff74fedd4413": "taskbar icon progress bar green yellow red working approval failed",
+  "657fd3bdfef49676": "Keep running in the tray",
+  "1f1516fe6715eeac": "Reset keep running in the tray to default",
+  "51584d5c88c1fa9e": "Closing the window hides Achilles in the system tray, and your agents keep working. Quit from the tray icon.",
+  "3d10a81ee74100b9": "system tray close window background minimize quit agents keep working"
 }

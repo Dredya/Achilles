@@ -235,6 +235,23 @@ export function LiveWallpaperSection() {
         }
       />
 
+      {settings.source === "off" ? null : (
+        <SettingsRow
+          {...searchableSetting("live-wallpaper-agents")}
+          devicePreference
+          description={gt(
+            "Dim the wallpaper while every agent is idle, glow while one works, and pulse once when one needs you or fails.",
+          )}
+          control={
+            <Switch
+              checked={settings.reactToAgents !== false}
+              onCheckedChange={(checked) => update({ reactToAgents: Boolean(checked) })}
+              aria-label={gt("React to agents")}
+            />
+          }
+        />
+      )}
+
       {showsDesktop ? null : (
         <SettingsRow
           {...searchableSetting("live-wallpaper-pause")}

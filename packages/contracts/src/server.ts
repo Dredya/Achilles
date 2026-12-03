@@ -695,6 +695,9 @@ const environmentThemeFields = {
 export const EnvironmentThemeFile = Schema.Struct(environmentThemeFields);
 export type EnvironmentThemeFile = typeof EnvironmentThemeFile.Type;
 
+/** Published by the server from the Omarchy desktop's current theme, which picks its own light or dark. */
+export const OMARCHY_THEME_ID = "omarchy";
+
 export const EnvironmentTheme = Schema.Struct({
   id: EnvironmentThemeId,
   ...environmentThemeFields,

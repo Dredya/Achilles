@@ -919,8 +919,36 @@ export const make = Effect.gen(function* () {
     window.on("move", scheduleBoundsPersist);
     window.on("maximize", scheduleBoundsPersist);
     window.on("unmaximize", scheduleBoundsPersist);
-    window.on("close", () => {
+    window.on("close", (event) => {
       runFork(flushBoundsPersist);
+      // Quitting destroys windows without "close", so this is the user closing it.
+      const hidesToTray = Effect.runSyncWith(context)(
+        Effect.map(
+          Effect.all([Ref.get(desktopState.trayShown), Ref.get(desktopState.quitting)]),
+          ([trayShown, quitting]) => trayShown && !quitting,
+        ),
+      );
+      if (!hidesToTray) return;
+      // The setting is read from disk, so hold the close and quit ourselves when it is off.
+      event.preventDefault();
+      runFork(
+        clientSettings.get.pipe(
+          Effect.map(
+            Option.match({
+              onNone: () => DEFAULT_CLIENT_SETTINGS.keepRunningInTray,
+              onSome: (settings) => settings.keepRunningInTray,
+            }),
+          ),
+          Effect.orElseSucceed(() => DEFAULT_CLIENT_SETTINGS.keepRunningInTray),
+          Effect.flatMap((keepRunning) =>
+            keepRunning
+              ? Effect.sync(() => {
+                  if (!window.isDestroyed()) window.hide();
+                })
+              : electronApp.quit,
+          ),
+        ),
+      );
     });
 
     if (environment.platform === "darwin") {

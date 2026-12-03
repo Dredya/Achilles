@@ -8,7 +8,14 @@ import {
   NOTIFICATION_MODE_LABELS,
   unlockNotificationAudio,
 } from "../../threadNotifications";
+import { useLocalStorage } from "../../hooks/useLocalStorage";
+import {
+  supportsTaskbarProgress,
+  TASKBAR_PROGRESS_STORAGE_KEY,
+  TaskbarProgressEnabled,
+} from "../../taskbarProgress";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Switch } from "../ui/switch";
 import { SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
@@ -92,6 +99,33 @@ export function NotificationSettings() {
             ))}
           </SelectPopup>
         </Select>
+      }
+    />
+  );
+}
+
+export function TaskbarProgressSetting() {
+  const searchableSetting = useSearchableSetting();
+  const gt = useGT();
+  const [enabled, setEnabled] = useLocalStorage(
+    TASKBAR_PROGRESS_STORAGE_KEY,
+    true,
+    TaskbarProgressEnabled,
+  );
+  if (!supportsTaskbarProgress()) return null;
+  return (
+    <SettingsRow
+      {...searchableSetting("taskbar-progress")}
+      devicePreference
+      description={gt(
+        "Color the taskbar icon by what your agents are doing: green while one works, yellow when one needs you, red when one failed.",
+      )}
+      control={
+        <Switch
+          checked={enabled}
+          onCheckedChange={(checked) => setEnabled(Boolean(checked))}
+          aria-label={gt("Taskbar progress")}
+        />
       }
     />
   );

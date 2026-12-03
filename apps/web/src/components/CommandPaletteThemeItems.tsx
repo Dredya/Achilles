@@ -1,3 +1,4 @@
+import { OMARCHY_THEME_ID } from "@t3tools/contracts";
 import { BUILT_IN_THEMES } from "@t3tools/shared/themePalettes";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { MonitorIcon, MoonIcon, PaletteIcon, SunIcon } from "lucide-react";
@@ -114,7 +115,7 @@ export function useCommandPaletteThemeItems() {
           ),
           run: async () => {
             const saved =
-              previews.length === 1 && id !== null
+              previews.length === 1 && id !== null && id !== OMARCHY_THEME_ID
                 ? setThemeHalf(previews[0]!.mode, id)
                 : setTheme(id ?? appearanceMode);
             if (!saved) notifyThemeSaveFailure();

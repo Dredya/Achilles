@@ -1,7 +1,7 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m as resolveMessage } from "~/i18n/messages";
 import { useAtomValue } from "@effect/atom-react";
-import { NotificationSettings } from "./NotificationSettings";
+import { NotificationSettings, TaskbarProgressSetting } from "./NotificationSettings";
 import { PRIVACY_POLICY_URL } from "../../legalLinks";
 import { CheckIcon } from "lucide-react";
 import { msg, T, useGT, useMessages } from "gt-react";
@@ -646,6 +646,9 @@ export function useSettingsRestore(onRestored?: () => void) {
       ? [gt("Delete confirmation")]
       : []),
     ...(settings.confirmQuit !== DEFAULT_UNIFIED_SETTINGS.confirmQuit ? [gt("Quit shortcut")] : []),
+    ...(settings.keepRunningInTray !== DEFAULT_UNIFIED_SETTINGS.keepRunningInTray
+      ? [gt("Keep running in the tray")]
+      : []),
     ...(isTextGenerationModelDirty ? [gt("Text generation model")] : []),
     ...(settings.threadTitleInstructions !== DEFAULT_UNIFIED_SETTINGS.threadTitleInstructions
       ? [gt("Thread title instructions")]
@@ -762,6 +765,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       confirmThreadDelete: DEFAULT_UNIFIED_SETTINGS.confirmThreadDelete,
       confirmThreadUnpin: DEFAULT_UNIFIED_SETTINGS.confirmThreadUnpin,
       confirmQuit: DEFAULT_UNIFIED_SETTINGS.confirmQuit,
+      keepRunningInTray: DEFAULT_UNIFIED_SETTINGS.keepRunningInTray,
       textGenerationModelSelection: DEFAULT_UNIFIED_SETTINGS.textGenerationModelSelection,
       threadTitleInstructions: DEFAULT_UNIFIED_SETTINGS.threadTitleInstructions,
       fontFamilySans: DEFAULT_UNIFIED_SETTINGS.fontFamilySans,
@@ -876,6 +880,7 @@ export function GeneralSettingsPanel() {
             />
           }
         />
+        <TaskbarProgressSetting />
       </SettingsSection>
 
       <SettingsSection id="sidebar" title={gt("Sidebar")}>
@@ -1130,6 +1135,38 @@ export function GeneralSettingsPanel() {
                   ))}
                 </SelectPopup>
               </Select>
+            }
+          />
+        ) : null}
+        {isElectron && !isMacPlatform(navigator.platform) ? (
+          <SettingsRow
+            {...setting("keep-running-in-tray")}
+            description={
+              <T>
+                Closing the window hides Achilles in the system tray, and your agents keep working.
+                Quit from the tray icon.
+              </T>
+            }
+            resetAction={
+              settings.keepRunningInTray !== DEFAULT_UNIFIED_SETTINGS.keepRunningInTray ? (
+                <SettingResetButton
+                  ariaLabel={gt("Reset keep running in the tray to default")}
+                  onClick={() =>
+                    updateSettings({
+                      keepRunningInTray: DEFAULT_UNIFIED_SETTINGS.keepRunningInTray,
+                    })
+                  }
+                />
+              ) : null
+            }
+            control={
+              <Switch
+                checked={settings.keepRunningInTray}
+                onCheckedChange={(checked) =>
+                  updateSettings({ keepRunningInTray: Boolean(checked) })
+                }
+                aria-label={gt("Keep running in the tray")}
+              />
             }
           />
         ) : null}

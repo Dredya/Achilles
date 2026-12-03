@@ -59,6 +59,7 @@ export interface SettingsSearchItem {
   readonly scope?: SettingsSearchScope;
   readonly desktopOnly?: boolean;
   readonly macOnly?: boolean;
+  readonly notMac?: boolean;
   readonly windowsOnly?: boolean;
   readonly releaseChannelOnly?: boolean;
   readonly secretProvidersOnly?: boolean;
@@ -382,6 +383,12 @@ export const SETTINGS_SEARCH_ITEMS = [
     title: msg("Pause wallpaper when unfocused"),
     to: "/settings/appearance",
     searchTerms: [msg("wallpaper battery performance gpu focus")],
+  },
+  {
+    id: "live-wallpaper-agents",
+    title: msg("React to agents"),
+    to: "/settings/appearance",
+    searchTerms: [msg("wallpaper glow pulse dim working idle approval failed status")],
   },
   {
     // Prefixed because the slider control already owns the `appearance-contrast` id.
@@ -813,6 +820,14 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("notification toast popup completion input approval failure")],
   },
   {
+    id: "taskbar-progress",
+    title: msg("Taskbar progress"),
+    to: "/settings/general",
+    searchTerms: [msg("taskbar icon progress bar green yellow red working approval failed")],
+    desktopOnly: true,
+    windowsOnly: true,
+  },
+  {
     id: "language",
     title: msg("Language"),
     to: "/settings/general",
@@ -998,6 +1013,14 @@ export const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/general",
     searchTerms: [msg("confirmation desktop app exit direct hold double click press twice")],
     desktopOnly: true,
+  },
+  {
+    id: "keep-running-in-tray",
+    title: msg("Keep running in the tray"),
+    to: "/settings/general",
+    searchTerms: [msg("system tray close window background minimize quit agents keep working")],
+    desktopOnly: true,
+    notMac: true,
   },
   {
     id: "text-generation-model",
@@ -1769,6 +1792,7 @@ export function settingsForThisPlatform(
       (isElectron || item.desktopOnly !== true) &&
       (!item.releaseChannelOnly || isElectron || HOSTED_APP_CHANNEL !== null) &&
       (!item.macOnly || isMacPlatform(platform)) &&
+      (!item.notMac || !isMacPlatform(platform)) &&
       (!item.windowsOnly || isWindowsPlatform(platform)),
   );
 }
