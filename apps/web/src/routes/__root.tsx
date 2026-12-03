@@ -1,4 +1,4 @@
-import { type ServerLifecycleWelcomePayload } from "@t3tools/contracts";
+import { DESKTOP_QUICK_TASK_ROUTE, type ServerLifecycleWelcomePayload } from "@t3tools/contracts";
 import { scopedProjectKey, scopeProjectRef } from "@t3tools/client-runtime/environment";
 import {
   Outlet,
@@ -102,7 +102,8 @@ export const Route = createRootRoute({
       authGateState.status === "authenticated" &&
       getDesktopSnapShotBridge() &&
       shouldResumeSnapShotSetupOnStartup() &&
-      location.pathname !== "/settings/snap-shot"
+      location.pathname !== "/settings/snap-shot" &&
+      location.pathname !== DESKTOP_QUICK_TASK_ROUTE
     ) {
       throw redirect({ to: "/settings/snap-shot", replace: true });
     }
@@ -169,6 +170,8 @@ function RootRouteBranch() {
   );
 
   if (pathname === GUEST_PAGE_PATH) return <Outlet />;
+  // The desktop quick task window shows only its box; the main window owns the app's dialogs.
+  if (pathname === DESKTOP_QUICK_TASK_ROUTE) return <Outlet />;
 
   if (
     pathname === "/pair" ||

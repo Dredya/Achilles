@@ -23,6 +23,7 @@ import * as ElectronWindow from "../electron/ElectronWindow.ts";
 import * as DesktopUserData from "./DesktopUserData.ts";
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 import * as DesktopWebLinks from "./DesktopWebLinks.ts";
+import { DESKTOP_QUICK_TASK_ARGUMENT } from "@t3tools/contracts";
 
 declare const __T3CODE_BUILD_CLERK_PUBLISHABLE_KEY__: string | undefined;
 
@@ -240,6 +241,8 @@ export const make = Effect.gen(function* () {
         void runPromise(webLinks.receive(NodeURL.pathToFileURL(path).href));
       });
       handleSecondInstance = (argv) => {
+        // DesktopQuickTask opens its box for this flag; the main window stays where it is.
+        if (argv?.includes(DESKTOP_QUICK_TASK_ARGUMENT)) return;
         if (
           argv?.some(
             (value) =>

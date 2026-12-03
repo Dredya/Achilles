@@ -2,6 +2,7 @@ import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m as resolveMessage } from "~/i18n/messages";
 import { useAtomValue } from "@effect/atom-react";
 import { NotificationSettings, TaskbarProgressSetting } from "./NotificationSettings";
+import { QuickTaskShortcutSetting } from "./QuickTaskSettings";
 import { PRIVACY_POLICY_URL } from "../../legalLinks";
 import { CheckIcon } from "lucide-react";
 import { msg, T, useGT, useMessages } from "gt-react";
@@ -649,6 +650,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.keepRunningInTray !== DEFAULT_UNIFIED_SETTINGS.keepRunningInTray
       ? [gt("Keep running in the tray")]
       : []),
+    ...(settings.quickTaskShortcutEnabled !== DEFAULT_UNIFIED_SETTINGS.quickTaskShortcutEnabled
+      ? [gt("Quick task shortcut")]
+      : []),
     ...(isTextGenerationModelDirty ? [gt("Text generation model")] : []),
     ...(settings.threadTitleInstructions !== DEFAULT_UNIFIED_SETTINGS.threadTitleInstructions
       ? [gt("Thread title instructions")]
@@ -766,6 +770,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       confirmThreadUnpin: DEFAULT_UNIFIED_SETTINGS.confirmThreadUnpin,
       confirmQuit: DEFAULT_UNIFIED_SETTINGS.confirmQuit,
       keepRunningInTray: DEFAULT_UNIFIED_SETTINGS.keepRunningInTray,
+      quickTaskShortcutEnabled: DEFAULT_UNIFIED_SETTINGS.quickTaskShortcutEnabled,
       textGenerationModelSelection: DEFAULT_UNIFIED_SETTINGS.textGenerationModelSelection,
       threadTitleInstructions: DEFAULT_UNIFIED_SETTINGS.threadTitleInstructions,
       fontFamilySans: DEFAULT_UNIFIED_SETTINGS.fontFamilySans,
@@ -1170,6 +1175,7 @@ export function GeneralSettingsPanel() {
             }
           />
         ) : null}
+        <QuickTaskShortcutSetting />
       </SettingsSection>
 
       <SettingsSection id="display" title={gt("Display")}>

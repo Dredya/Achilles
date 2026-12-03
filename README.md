@@ -18,6 +18,7 @@ Achilles keeps everything T3 Code does: it runs your coding agents (Claude Code,
 - **The wallpaper reacts to your agents.** It dims while every agent is idle, glows while one works, and pulses once when one needs you or fails. Settings → Appearance → Live wallpaper → React to agents.
 - **Agent status on the taskbar (Windows).** The taskbar icon turns green while agents work, yellow when one needs you, and red when one failed. Settings → General → Notifications → Taskbar progress.
 - **Keeps working in the tray (Windows and Linux).** Closing the window hides Achilles in the system tray, and your agents keep working. Click the tray icon to bring it back, or quit from its menu. Turn it off in Settings → General → Keep running in the tray.
+- **Quick task from anywhere.** Press Win+Alt+A (Windows) to open a small box, type a task, and press Enter: the chat starts in the background without opening the app. On Omarchy, Settings → General → Quick task shortcut gives you two lines to paste so Super+Alt+A does the same. It's also in the tray menu.
 - **Follows your Omarchy theme.** On Omarchy, pick the **Omarchy** theme in Settings → Appearance once. After that, Achilles changes its colors whenever you switch Omarchy themes.
 - **Omarchy / Arch Linux package.** A `PKGBUILD` that installs the app like any other package.
 

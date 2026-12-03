@@ -1015,6 +1015,16 @@ export const SETTINGS_SEARCH_ITEMS = [
     desktopOnly: true,
   },
   {
+    id: "quick-task-shortcut",
+    title: msg("Quick task shortcut"),
+    to: "/settings/general",
+    searchTerms: [
+      msg("global hotkey keyboard shortcut start task chat background launcher hyprland"),
+    ],
+    desktopOnly: true,
+    notMac: true,
+  },
+  {
     id: "keep-running-in-tray",
     title: msg("Keep running in the tray"),
     to: "/settings/general",

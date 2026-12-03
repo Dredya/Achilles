@@ -12,6 +12,7 @@ import { makeComponentLogger } from "../app/DesktopObservability.ts";
 import * as DesktopState from "../app/DesktopState.ts";
 import * as ElectronApp from "../electron/ElectronApp.ts";
 import { m, onLocaleChange } from "../i18n/messages.ts";
+import * as DesktopQuickTask from "./DesktopQuickTask.ts";
 import * as DesktopWindow from "./DesktopWindow.ts";
 
 const { logWarning } = makeComponentLogger("desktop-tray");
@@ -30,6 +31,7 @@ const make = Effect.gen(function* () {
   const state = yield* DesktopState.DesktopState;
   const electronApp = yield* ElectronApp.ElectronApp;
   const desktopWindow = yield* DesktopWindow.DesktopWindow;
+  const quickTask = yield* DesktopQuickTask.DesktopQuickTask;
   const runFork = Effect.runForkWith(yield* Effect.context<never>());
   let tray: Electron.Tray | null = null;
   yield* Effect.addFinalizer(() =>
@@ -44,6 +46,7 @@ const make = Effect.gen(function* () {
     tray?.setContextMenu(
       Electron.Menu.buildFromTemplate([
         { label: m(msg("Open {appName}"), { appName: environment.displayName }), click: open },
+        { label: m(msg("Quick task")), click: () => runFork(quickTask.toggle) },
         { type: "separator" },
         {
           label: m(msg("Quit {appName}"), { appName: environment.displayName }),

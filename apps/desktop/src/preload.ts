@@ -124,6 +124,9 @@ contextBridge.exposeInMainWorld("desktopBridge", {
     ipcRenderer.invoke(IpcChannels.SET_NOTIFICATION_BADGE_CHANNEL, badge),
   setTaskbarProgress: (state) =>
     ipcRenderer.invoke(IpcChannels.SET_TASKBAR_PROGRESS_CHANNEL, state),
+  closeQuickTask: () => ipcRenderer.invoke(IpcChannels.CLOSE_QUICK_TASK_CHANNEL),
+  getQuickTaskShortcutRegistered: () =>
+    ipcRenderer.invoke(IpcChannels.GET_QUICK_TASK_SHORTCUT_REGISTERED_CHANNEL),
   onNotificationBadgeClear: (listener) => {
     const handler = () => listener();
     ipcRenderer.on(IpcChannels.SET_NOTIFICATION_BADGE_CHANNEL, handler);

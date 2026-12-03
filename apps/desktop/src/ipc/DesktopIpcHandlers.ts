@@ -11,6 +11,7 @@ import * as DesktopIpc from "./DesktopIpc.ts";
 import { installNotificationBadge } from "./methods/notificationBadge.ts";
 import { installTaskbarProgress } from "./methods/taskbarProgress.ts";
 import { getClientSettings, setClientSettings } from "./methods/clientSettings.ts";
+import { closeQuickTask, getQuickTaskShortcutRegistered } from "./methods/quickTask.ts";
 import { getConnectionCatalog, setConnectionCatalog } from "./methods/connectionCatalog.ts";
 import {
   getHostEnvironmentId,
@@ -105,6 +106,8 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(AppActivationIpc.setReady);
   yield* ipc.handle(AppActivationIpc.complete);
   yield* ipc.handle(WebLinksIpc.setReady);
+  yield* ipc.handle(closeQuickTask);
+  yield* ipc.handle(getQuickTaskShortcutRegistered);
 
   yield* ipc.handleSync(takeLegacyLocalStorage);
   yield* ipc.handle(completeLegacyLocalStorage);

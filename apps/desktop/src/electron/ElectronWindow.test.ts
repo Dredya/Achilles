@@ -12,6 +12,8 @@ const {
   appFocusMock,
   browserWindowMock,
   foregroundWindowMock,
+  fromIdMock,
+  fromWebContentsMock,
   getAllWindowsMock,
   getFocusedWindowMock,
   loadWindowsForegroundApiMock,
@@ -25,6 +27,8 @@ const {
   appFocusMock: vi.fn(),
   browserWindowMock: vi.fn(function BrowserWindowMock() {}),
   foregroundWindowMock: vi.fn<() => bigint>(),
+  fromIdMock: vi.fn(),
+  fromWebContentsMock: vi.fn(),
   getAllWindowsMock: vi.fn(),
   getFocusedWindowMock: vi.fn(),
   loadWindowsForegroundApiMock: vi.fn<() => Promise<{ getForegroundWindow: () => bigint }>>(),
@@ -50,9 +54,11 @@ vi.mock("electron", () => ({
     focus: appFocusMock,
   },
   BrowserWindow: Object.assign(browserWindowMock, {
+    fromWebContents: fromWebContentsMock,
     getAllWindows: getAllWindowsMock,
     getFocusedWindow: getFocusedWindowMock,
   }),
+  webContents: { fromId: fromIdMock },
   screen: {
     // A 200% display, so the focus target must carry converted bounds.
     dipToScreenRect: (_window: unknown, rect: Electron.Rectangle) => ({
@@ -204,6 +210,51 @@ describe("ElectronWindow", () => {
         assert.strictEqual(error.cause, cause);
       }
       assert.equal(vi.mocked(laterWindow.destroy).mock.calls.length, 1);
+    }).pipe(Effect.provide(layerTest)),
+  );
+
+  it.effect("trusts the top frame of the main window and of app windows only", () =>
+    Effect.gen(function* () {
+      const fakeWindow = (id: number) => {
+        const mainFrame = {};
+        return {
+          isDestroyed: () => false,
+          webContents: { id, mainFrame },
+        } as unknown as Electron.BrowserWindow;
+      };
+      const main = fakeWindow(1);
+      const quickTask = fakeWindow(2);
+      const preview = fakeWindow(3);
+      browserWindowMock
+        .mockImplementationOnce(function QuickTaskWindowMock() {
+          return quickTask;
+        })
+        .mockImplementationOnce(function PreviewWindowMock() {
+          return preview;
+        });
+      const windowsById = new Map([main, quickTask, preview].map((w) => [w.webContents.id, w]));
+      fromIdMock.mockImplementation((id: number) => windowsById.get(id)?.webContents);
+      fromWebContentsMock.mockImplementation((contents: Electron.WebContents) =>
+        windowsById.get(contents.id),
+      );
+
+      const electronWindow = yield* ElectronWindow.ElectronWindow;
+      yield* electronWindow.setMain(main);
+      yield* electronWindow.create({}, { auxiliary: true, app: true });
+      yield* electronWindow.create({}, { auxiliary: true });
+      const trusted = (window: Electron.BrowserWindow, frame = window.webContents.mainFrame) =>
+        electronWindow.isAppFrame(window.webContents.id, frame);
+
+      assert.deepEqual(
+        [
+          yield* trusted(main),
+          yield* trusted(main, {} as Electron.WebFrameMain),
+          yield* trusted(quickTask),
+          yield* trusted(quickTask, {} as Electron.WebFrameMain),
+          yield* trusted(preview),
+        ],
+        [true, false, true, false, false],
+      );
     }).pipe(Effect.provide(layerTest)),
   );
 

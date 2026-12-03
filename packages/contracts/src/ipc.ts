@@ -1124,6 +1124,13 @@ export const DesktopAppleSpeechTranscribeInputSchema = Schema.Struct({
 export const DesktopTaskbarProgress = Schema.Literals(["idle", "working", "attention", "failed"]);
 export type DesktopTaskbarProgress = typeof DesktopTaskbarProgress.Type;
 
+/** The quick task box: a small desktop window that starts a chat without opening the app. */
+export const DESKTOP_QUICK_TASK_ROUTE = "/quick-task";
+/** Hyprland and other window managers match this title to float the box. */
+export const DESKTOP_QUICK_TASK_WINDOW_TITLE = "Achilles Quick Task";
+/** Opens the box in the running app, for desktops where apps can't own a global shortcut. */
+export const DESKTOP_QUICK_TASK_ARGUMENT = "--quick-task";
+
 export const SystemSettingsPaneSchema = Schema.Literals(["full-disk-access"]);
 export type SystemSettingsPane = typeof SystemSettingsPaneSchema.Type;
 
@@ -1138,6 +1145,9 @@ export interface DesktopBridge {
   setNotificationBadge: (badge: { count: number; image: string | null }) => Promise<void>;
   onNotificationBadgeClear: (listener: () => void) => () => void;
   setTaskbarProgress?: (state: DesktopTaskbarProgress) => Promise<void>;
+  closeQuickTask?: () => Promise<void>;
+  /** Whether the Windows quick task shortcut is held; false when it is off or taken. */
+  getQuickTaskShortcutRegistered?: () => Promise<boolean>;
   onTrackpadScrollBegin: (listener: () => void) => () => void;
   onTrackpadScrollEnd: (listener: () => void) => () => void;
   /**

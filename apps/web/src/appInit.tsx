@@ -3,7 +3,7 @@ import {
   scopeProjectRef,
   scopeThreadRef,
 } from "@t3tools/client-runtime/environment";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import { DESKTOP_QUICK_TASK_ROUTE, type ScopedThreadRef } from "@t3tools/contracts";
 import type { ClientSettings } from "@t3tools/contracts/settings";
 import { createBrowserHistory, createHashHistory } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
@@ -258,6 +258,10 @@ function startThreadOverlayRetention(router: AppRouter): void {
   });
 }
 
+function isQuickTaskWindow(): boolean {
+  return isElectron && window.location.hash.startsWith(`#${DESKTOP_QUICK_TASK_ROUTE}`);
+}
+
 /**
  * Starts every app-lifetime service once, before the first render, and returns the router.
  * They run for the life of the page, so their disposers are dropped here.
@@ -285,6 +289,9 @@ export function startAppServices(): AppRouter {
     immediate: true,
   });
   startEnvironmentThemeRepaint();
+  // The quick task box shares state with the main window, which owns notifications, the taskbar,
+  // drafts and every other page-wide service; running them twice would duplicate or clobber them.
+  if (isQuickTaskWindow()) return router;
   startThemeBackground();
   startLiveWallpaper();
   startBrowserChromeThemeSync(router);
