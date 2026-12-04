@@ -4,6 +4,7 @@ import * as NodeOS from "node:os";
 import { defaultInclude, defineConfig } from "vite-plus";
 import { Rolldown } from "vite-plus/pack";
 
+import { asciiOnlyOutput } from "../../scripts/lib/ascii-only-output.ts";
 import { isDesktopRuntimeExternalDependency } from "../../scripts/lib/desktop-external-packages.ts";
 import { loadRepoEnv } from "../../scripts/lib/public-config.ts";
 
@@ -93,6 +94,7 @@ export default defineConfig({
       outDir: "dist-electron",
       dts: false,
       sourcemap: true,
+      plugins: [asciiOnlyOutput()],
       outExtensions: () => ({ js: ".cjs" }),
       define: publicConfigDefine,
       outputOptions: { codeSplitting: false },
@@ -110,6 +112,7 @@ export default defineConfig({
       outDir: "dist-electron",
       dts: false,
       sourcemap: true,
+      plugins: [asciiOnlyOutput()],
       outExtensions: () => ({ js: ".cjs" }),
       define: publicConfigDefine,
       entry: [
@@ -132,6 +135,7 @@ export default defineConfig({
       outDir: "dist-electron",
       dts: false,
       sourcemap: true,
+      plugins: [asciiOnlyOutput()],
       outExtensions: () => ({ js: ".cjs" }),
       entry: ["src/boot.ts", "src/compileCache.ts", "src/serverCompileCache.ts"],
       clean: false,
@@ -144,6 +148,7 @@ export default defineConfig({
       outDir: "dist-electron",
       dts: false,
       sourcemap: true,
+      plugins: [asciiOnlyOutput()],
       outExtensions: () => ({ js: ".cjs" }),
       define: publicConfigDefine,
       entry: ["src/preload.ts"],
@@ -159,7 +164,7 @@ export default defineConfig({
       sourcemap: true,
       outExtensions: () => ({ js: ".cjs" }),
       entry: ["src/preview-pick-preload.ts"],
-      plugins: [pageWorldFunction()],
+      plugins: [pageWorldFunction(), asciiOnlyOutput()],
       deps: {
         alwaysBundle: (id) => id === "@t3tools/shared/keybindingMatching",
       },
@@ -169,6 +174,7 @@ export default defineConfig({
       outDir: "dist-electron",
       dts: false,
       sourcemap: true,
+      plugins: [asciiOnlyOutput()],
       outExtensions: () => ({ js: ".cjs" }),
       entry: ["src/preview-pip-preload.ts"],
     },
@@ -178,6 +184,7 @@ export default defineConfig({
       outDir: "dist-electron",
       dts: false,
       sourcemap: true,
+      plugins: [asciiOnlyOutput()],
       outExtensions: () => ({ js: ".cjs" }),
       entry: ["src/mac-permission-preload.ts"],
     },

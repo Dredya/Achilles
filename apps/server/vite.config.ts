@@ -5,6 +5,7 @@ import { defineConfig, mergeConfig } from "vite-plus";
 
 import baseConfig from "../../vite.config.ts";
 import { loadRepoEnv } from "../../scripts/lib/public-config.ts";
+import { asciiOnlyOutput } from "../../scripts/lib/ascii-only-output.ts";
 import { resolveTaggedSourceVersion } from "../../scripts/lib/tagged-source-version.ts";
 import rootPackageJson from "../../package.json" with { type: "json" };
 import packageJson from "./package.json" with { type: "json" };
@@ -109,6 +110,7 @@ export default mergeConfig(
             };
           },
         },
+        asciiOnlyOutput(),
       ],
       // SEA embeds one entry; expose the workers as hidden subcommands.
       entry: packBootstrap

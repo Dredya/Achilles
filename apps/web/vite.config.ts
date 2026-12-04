@@ -13,6 +13,7 @@ import pdfjsPkg from "pdfjs-dist/package.json" with { type: "json" };
 
 import { DEV_PROXIED_PATH_PREFIXES } from "@t3tools/shared/devProxy";
 
+import { asciiOnlyOutput } from "../../scripts/lib/ascii-only-output";
 import { cliTestFiles } from "../../scripts/lib/cli-test-files";
 import { loadRepoEnv } from "../../scripts/lib/public-config";
 import { resolveTaggedSourceVersion } from "../../scripts/lib/tagged-source-version";
@@ -326,6 +327,7 @@ export default defineConfig(({ command }) => {
       tailwindPlugins(bundledDev),
       warmBundledDevPlugin(),
       bundledDev ? bundledDevStableNamesPlugin() : undefined,
+      command === "build" ? asciiOnlyOutput() : undefined,
     ],
     optimizeDeps: {
       include: [
@@ -431,7 +433,7 @@ export default defineConfig(({ command }) => {
         },
       },
     },
-    worker: { format: "es" },
+    worker: { format: "es", plugins: () => (command === "build" ? [asciiOnlyOutput()] : []) },
     test: {
       projects: [
         ...(namesUnitTest === false ? [] : [defineProject(unitTestProject)]),
