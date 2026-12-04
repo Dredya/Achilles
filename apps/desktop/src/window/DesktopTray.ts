@@ -16,6 +16,7 @@ import * as DesktopQuickTask from "./DesktopQuickTask.ts";
 import * as DesktopWindow from "./DesktopWindow.ts";
 
 const { logWarning } = makeComponentLogger("desktop-tray");
+const LINUX_TRAY_ICON_SIZE = 32;
 
 /** The tray icon that keeps the app, and the agents its backend runs, reachable with the window closed. */
 export class DesktopTray extends Context.Service<
@@ -65,7 +66,17 @@ const make = Effect.gen(function* () {
         yield* logWarning("no icon for the tray; closing the window quits the app");
         return;
       }
-      tray = new Electron.Tray(icon.value);
+      // Chromium's Linux tray sends its icon over D-Bus as one ~224-byte variant per pixel byte and
+      // keeps it for the app's lifetime, so the 512px app icon held 224 MB. Hosts draw it at ~22px.
+      tray = new Electron.Tray(
+        environment.platform === "linux"
+          ? Electron.nativeImage.createFromPath(icon.value).resize({
+              width: LINUX_TRAY_ICON_SIZE,
+              height: LINUX_TRAY_ICON_SIZE,
+              quality: "best",
+            })
+          : icon.value,
+      );
       tray.setToolTip(environment.displayName);
       tray.on("click", open);
       buildMenu();
