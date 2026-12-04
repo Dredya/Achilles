@@ -1104,7 +1104,7 @@ export const DESKTOP_EXTRA_RESOURCES = [
     to: "resource-monitor",
   },
 ] as const;
-export const LINUX_CAPTURE_EXTRA_RESOURCES = [
+export const LINUX_EXTRA_RESOURCES = [
   {
     from: "apps/desktop/prod-resources/hyprland-capture",
     to: "hyprland-capture",
@@ -1112,6 +1112,10 @@ export const LINUX_CAPTURE_EXTRA_RESOURCES = [
   {
     from: "apps/desktop/prod-resources/kde-capture",
     to: "kde-capture",
+  },
+  {
+    from: "apps/desktop/prod-resources/process-launcher",
+    to: "process-launcher",
   },
   {
     from: "apps/desktop/gnome-extension",
@@ -2301,8 +2305,15 @@ export const verifyPackagedBundleIsSelfContained = Effect.fn("verifyPackagedBund
   },
 );
 
-export const stageLinuxCaptureHelper = Effect.fn("stageLinuxCaptureHelper")(function* (input: {
-  readonly backend: "kde" | "hyprland";
+// Linux-only Rust helpers: native/<crate> ships as resources/<resource>/t3-<crate>.
+export const LINUX_NATIVE_HELPERS = [
+  { crate: "kde-snap-shot", resource: "kde-capture" },
+  { crate: "hyprland-snap-shot", resource: "hyprland-capture" },
+  { crate: "process-launcher", resource: "process-launcher" },
+] as const;
+
+export const stageLinuxNativeHelper = Effect.fn("stageLinuxNativeHelper")(function* (input: {
+  readonly helper: (typeof LINUX_NATIVE_HELPERS)[number];
   readonly repoRoot: string;
   readonly stageResourcesDir: string;
   readonly arch: typeof BuildArch.Type;
@@ -2317,9 +2328,9 @@ export const stageLinuxCaptureHelper = Effect.fn("stageLinuxCaptureHelper")(func
   );
   const binaryPath = path.join(
     input.repoRoot,
-    `native/${input.backend}-snap-shot/target`,
+    `native/${input.helper.crate}/target`,
     rustTarget!,
-    `release/t3-${input.backend}-snap-shot`,
+    `release/t3-${input.helper.crate}`,
   );
   if (!reuseHelpers) {
     const spawnCommand = yield* resolveSpawnCommand("cargo", [
@@ -2327,7 +2338,7 @@ export const stageLinuxCaptureHelper = Effect.fn("stageLinuxCaptureHelper")(func
       "--locked",
       "--release",
       "--manifest-path",
-      path.join(input.repoRoot, `native/${input.backend}-snap-shot/Cargo.toml`),
+      path.join(input.repoRoot, `native/${input.helper.crate}/Cargo.toml`),
       "--target",
       rustTarget!,
     ]);
@@ -2337,7 +2348,7 @@ export const stageLinuxCaptureHelper = Effect.fn("stageLinuxCaptureHelper")(func
         shell: spawnCommand.shell,
       }),
       {
-        label: `cargo build ${input.backend} capture helper (${rustTarget})`,
+        label: `cargo build ${input.helper.crate} (${rustTarget})`,
         verbose: input.verbose,
       },
     );
@@ -2349,12 +2360,12 @@ export const stageLinuxCaptureHelper = Effect.fn("stageLinuxCaptureHelper")(func
       arch: input.arch,
     });
   }
-  const destination = path.join(input.stageResourcesDir, `${input.backend}-capture`);
+  const destination = path.join(input.stageResourcesDir, input.helper.resource);
   yield* fs.makeDirectory(destination, { recursive: true });
-  const executable = path.join(destination, `t3-${input.backend}-snap-shot`);
+  const executable = path.join(destination, `t3-${input.helper.crate}`);
   yield* fs.copyFile(binaryPath, executable);
   yield* fs.chmod(executable, 0o755);
-  if (input.backend === "hyprland") {
+  if (input.helper.crate === "hyprland-snap-shot") {
     // The official protocol XML includes the BSD notices required with binary distribution.
     yield* fs.copy(
       path.join(input.repoRoot, "native/hyprland-snap-shot/protocols"),
@@ -2859,7 +2870,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
         }),
     extraResources: [
       ...DESKTOP_EXTRA_RESOURCES,
-      ...(platform === "linux" ? LINUX_CAPTURE_EXTRA_RESOURCES : []),
+      ...(platform === "linux" ? LINUX_EXTRA_RESOURCES : []),
       ...(platform === "linux" ? LINUX_BROWSER_SECRET_EXTRA_RESOURCES : []),
       ...(platform === "mac" ? MAC_APPLE_SPEECH_EXTRA_RESOURCES : []),
       ...(platform === "win" ? WINDOWS_SERVER_EXTRA_RESOURCES : []),
@@ -3880,9 +3891,9 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     verbose: options.verbose,
   });
   if (options.platform === "linux") {
-    for (const backend of ["kde", "hyprland"] as const)
-      yield* stageLinuxCaptureHelper({
-        backend,
+    for (const helper of LINUX_NATIVE_HELPERS)
+      yield* stageLinuxNativeHelper({
+        helper,
         repoRoot,
         stageResourcesDir,
         arch: options.arch,
