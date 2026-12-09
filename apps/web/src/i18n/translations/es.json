@@ -13351,5 +13351,15 @@
   "b85ddfca49f98ddf": "atajo global tecla rápida teclado iniciar tarea chat segundo plano lanzador hyprland",
   "1f1516fe6715eeac": "Reset keep running in the tray to default",
   "51584d5c88c1fa9e": "Closing the window hides Achilles in the system tray, and your agents keep working. Quit from the tray icon.",
-  "3d10a81ee74100b9": "system tray close window background minimize quit agents keep working"
+  "3d10a81ee74100b9": "system tray close window background minimize quit agents keep working",
+  "16dfca94e13d044c": "{count, plural, one {Se usó la bandeja de webhooks {count} vez} other {Se usó la bandeja de webhooks {count} veces}}",
+  "dfc0981b56ab0ed6": "{count, plural, one {Intentó usar la bandeja de webhooks {count} vez} other {Intentó usar la bandeja de webhooks {count} veces}}",
+  "24031458b347eb6a": "{status, select, inProgress {Abriendo la bandeja de webhooks} completed {Abrió la bandeja de webhooks} failed {No se pudo abrir la bandeja de webhooks} declined {Se rechazó abrir la bandeja de webhooks} stopped {Se dejó de abrir la bandeja de webhooks} other {Abriendo la bandeja de webhooks}}",
+  "c1e6d49940500a8e": "{status, select, inProgress {Leyendo la bandeja de webhooks} completed {Leyó la bandeja de webhooks} failed {No se pudo leer la bandeja de webhooks} declined {Se rechazó leer la bandeja de webhooks} stopped {Se dejó de leer la bandeja de webhooks} other {Leyendo la bandeja de webhooks}}",
+  "238f75142788891b": "{status, select, inProgress {Cerrando la bandeja de webhooks} completed {Cerró la bandeja de webhooks} failed {No se pudo cerrar la bandeja de webhooks} declined {Se rechazó cerrar la bandeja de webhooks} stopped {Se dejó de cerrar la bandeja de webhooks} other {Cerrando la bandeja de webhooks}}",
+  "a511f5509aac8f7d": "{status, select, inProgress {Leyendo las solicitudes de red del navegador de vista previa} completed {Leyó las solicitudes de red del navegador de vista previa} failed {No se pudieron leer las solicitudes de red del navegador de vista previa} declined {Se rechazó leer las solicitudes de red del navegador de vista previa} stopped {Se dejó de leer las solicitudes de red del navegador de vista previa} other {Leyendo las solicitudes de red del navegador de vista previa}}",
+  "a15265f3c2f8749e": "Leer las solicitudes de red del navegador de vista previa",
+  "25a9b812e5972a7f": "Abrir la bandeja de webhooks",
+  "a9992783e5b89c38": "Leer la bandeja de webhooks",
+  "f29e39583dd34e21": "Cerrar la bandeja de webhooks"
 }

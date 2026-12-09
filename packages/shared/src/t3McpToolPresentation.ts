@@ -89,6 +89,7 @@ export type T3McpToolSummaryAction =
   | "device"
   | "html-preview"
   | "html-render"
+  | "webhook-inbox"
   | "send-to-user";
 
 export interface T3McpToolDefinition {
@@ -222,6 +223,9 @@ const T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = {
     ["Cancel", "Canceling", "Requested cancellation of", "a delegated task"],
     "task-cancel",
   ),
+  webhook_inbox_open: tool(["Open", "Opening", "Opened", "the webhook inbox"], "webhook-inbox"),
+  webhook_inbox_read: tool(["Read", "Reading", "Read", "the webhook inbox"], "webhook-inbox"),
+  webhook_inbox_close: tool(["Close", "Closing", "Closed", "the webhook inbox"], "webhook-inbox"),
   schedule_task: tool(["Schedule", "Scheduling", "Scheduled", "a task"], "schedule-create"),
   list_scheduled_tasks: tool(["List", "Listing", "Listed", "scheduled tasks"], "schedule-list"),
   update_scheduled_task: tool(
@@ -322,6 +326,11 @@ const T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = {
   ),
   preview_evaluate: tool(
     ["Evaluate", "Evaluating", "Evaluated", "script in the preview browser"],
+    "browser",
+    "browser",
+  ),
+  preview_network: tool(
+    ["Read", "Reading", "Read", "preview browser network requests"],
     "browser",
     "browser",
   ),

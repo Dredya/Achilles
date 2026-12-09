@@ -5881,5 +5881,15 @@
   "f8cfb0a4af931a49": "Favoriter",
   "47d674b1232b75b5": "{count, plural, =1 {Sökte efter pull requests} other {Sökte efter pull requests {count} gånger}}",
   "bd9130b2a7ca2500": "{count, plural, =1 {Försökte söka efter pull requests} other {Försökte söka efter pull requests {count} gånger}}",
-  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Söker efter pull requests} completed {Sökte efter pull requests} failed {Det gick inte att söka efter pull requests} declined {Sökning efter pull requests nekades} stopped {Sökning efter pull requests stoppades} other {Söker efter pull requests}}"
+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Söker efter pull requests} completed {Sökte efter pull requests} failed {Det gick inte att söka efter pull requests} declined {Sökning efter pull requests nekades} stopped {Sökning efter pull requests stoppades} other {Söker efter pull requests}}",
+  "16dfca94e13d044c": "{count, plural, one {Använde webhook-inkorgen {count} gång} other {Använde webhook-inkorgen {count} gånger}}",
+  "dfc0981b56ab0ed6": "{count, plural, one {Försökte använda webhook-inkorgen {count} gång} other {Försökte använda webhook-inkorgen {count} gånger}}",
+  "24031458b347eb6a": "{status, select, inProgress {Öppnar webhook-inkorgen} completed {Öppnade webhook-inkorgen} failed {Kunde inte öppna webhook-inkorgen} declined {Avböjde att öppna webhook-inkorgen} stopped {Slutade öppna webhook-inkorgen} other {Öppnar webhook-inkorgen}}",
+  "c1e6d49940500a8e": "{status, select, inProgress {Läser webhook-inkorgen} completed {Läste webhook-inkorgen} failed {Kunde inte läsa webhook-inkorgen} declined {Avböjde att läsa webhook-inkorgen} stopped {Slutade läsa webhook-inkorgen} other {Läser webhook-inkorgen}}",
+  "238f75142788891b": "{status, select, inProgress {Stänger webhook-inkorgen} completed {Stängde webhook-inkorgen} failed {Kunde inte stänga webhook-inkorgen} declined {Avböjde att stänga webhook-inkorgen} stopped {Slutade stänga webhook-inkorgen} other {Stänger webhook-inkorgen}}",
+  "a511f5509aac8f7d": "{status, select, inProgress {Läser förhandsvisningswebbläsarens nätverksförfrågningar} completed {Läste förhandsvisningswebbläsarens nätverksförfrågningar} failed {Kunde inte läsa förhandsvisningswebbläsarens nätverksförfrågningar} declined {Avböjde att läsa förhandsvisningswebbläsarens nätverksförfrågningar} stopped {Slutade läsa förhandsvisningswebbläsarens nätverksförfrågningar} other {Läser förhandsvisningswebbläsarens nätverksförfrågningar}}",
+  "a15265f3c2f8749e": "Läs förhandsvisningswebbläsarens nätverksförfrågningar",
+  "25a9b812e5972a7f": "Öppna webhook-inkorgen",
+  "a9992783e5b89c38": "Läs webhook-inkorgen",
+  "f29e39583dd34e21": "Stäng webhook-inkorgen"
 }

@@ -27,6 +27,7 @@ import {
   type PreviewAutomationLoadError,
   type PreviewAutomationNavigateInput,
   type PreviewAutomationNetworkEntry,
+  type PreviewAutomationNetworkInput,
   type PreviewAutomationOpenInput,
   type PreviewAutomationPressInput,
   type PreviewAutomationRequest,
@@ -82,6 +83,7 @@ import type {
   FileChooser,
   Frame,
   Page,
+  Request as PlaywrightRequest,
 } from "playwright-core";
 
 import { PENDING_ATTACHMENT_THREAD_SEGMENT } from "../attachmentStore.ts";
@@ -486,6 +488,9 @@ interface ServerTab {
   viewerAttached: PromiseWithResolvers<void> | null;
   readonly consoleEntries: Array<PreviewAutomationConsoleEntry>;
   readonly networkEntries: Array<PreviewAutomationNetworkEntry>;
+  /** The request behind each kept network entry, by entry id, for `preview_network`. */
+  readonly networkRequests: Map<string, PlaywrightRequest>;
+  networkSequence: number;
   readonly actionTimeline: Array<PreviewAutomationActionEvent>;
   readonly control: SessionControl;
   agentOperating: boolean;
@@ -592,6 +597,23 @@ const pushBounded = <A>(
   buffer.push(entry);
   if (buffer.length > limit) buffer.splice(0, buffer.length - limit);
 };
+
+const recordNetwork = (
+  tab: Pick<ServerTab, "networkEntries" | "networkRequests" | "networkSequence">,
+  request: PlaywrightRequest,
+  entry: Omit<PreviewAutomationNetworkEntry, "id">,
+) => {
+  const id = `n${++tab.networkSequence}`;
+  pushBounded(tab.networkEntries, { id, ...entry });
+  tab.networkRequests.set(id, request);
+  // Map order is insertion order, so the oldest request goes with the oldest entry.
+  for (const oldest of tab.networkRequests.keys()) {
+    if (tab.networkRequests.size <= tab.networkEntries.length) break;
+    tab.networkRequests.delete(oldest);
+  }
+};
+
+const NETWORK_LIST_LIMIT = 50;
 
 const viewportSettingsEqual = (left: PreviewViewportSetting, right: PreviewViewportSetting) =>
   left._tag === right._tag &&
@@ -1381,6 +1403,8 @@ const make = Effect.gen(function* () {
       viewerAttached: null,
       consoleEntries: [],
       networkEntries: [],
+      networkRequests: new Map(),
+      networkSequence: 0,
       actionTimeline: [],
       control,
       agentOperating: false,
@@ -1550,9 +1574,10 @@ const make = Effect.gen(function* () {
     if (adopted) for (const frame of page.frames()) void recordFrameCopies(tab, frame);
     page.on("requestfailed", (request) => {
       const errorText = request.failure()?.errorText ?? "";
-      pushBounded(tab.networkEntries, {
+      recordNetwork(tab, request, {
         url: ServerBrowserPage.withoutDataPayload(request.url()),
         method: request.method(),
+        resourceType: request.resourceType(),
         status: null,
         failed: true,
         errorText,
@@ -1589,9 +1614,10 @@ const make = Effect.gen(function* () {
       report(tab, { _tag: "LoadFailed", url, title: "", code, description });
     });
     page.on("response", (response) => {
-      pushBounded(tab.networkEntries, {
+      recordNetwork(tab, response.request(), {
         url: ServerBrowserPage.withoutDataPayload(response.url()),
         method: response.request().method(),
+        resourceType: response.request().resourceType(),
         status: response.status(),
         failed: false,
         timestamp: new Date().toISOString(),
@@ -3266,6 +3292,24 @@ const make = Effect.gen(function* () {
         );
       case "waitFor":
         return ServerBrowserPage.waitFor(tab.page, input as PreviewAutomationWaitForInput);
+      case "network": {
+        const { id, urlIncludes } = input as PreviewAutomationNetworkInput;
+        if (id === undefined) {
+          const matching = tab.networkEntries.filter(
+            (entry) => urlIncludes === undefined || entry.url.includes(urlIncludes),
+          );
+          return { entries: matching.slice(-NETWORK_LIST_LIMIT) };
+        }
+        const entry = tab.networkEntries.find((candidate) => candidate.id === id);
+        const networkRequest = tab.networkRequests.get(id);
+        if (!entry || !networkRequest) {
+          throw new ServerBrowserPage.ServerBrowserOperationError({
+            tag: "PreviewAutomationExecutionError",
+            message: `No network entry ${id} on this tab; only the last ${ServerBrowserPage.DIAGNOSTIC_BUFFER_LIMIT} are kept. List entries again.`,
+          });
+        }
+        return { request: await ServerBrowserPage.networkDetail(entry, networkRequest) };
+      }
       case "recordingStart": {
         const recording = await startRecording(tab);
         return { tabId: tab.tabId, recording: true, startedAt: recording.startedAt };

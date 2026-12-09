@@ -8,6 +8,8 @@ import {
   type PreviewAutomationDragInput,
   type PreviewAutomationEvaluateInput,
   type PreviewAutomationHoverInput,
+  type PreviewAutomationNetworkBody,
+  type PreviewAutomationNetworkDetail,
   type PreviewAutomationNetworkEntry,
   type PreviewAutomationPressInput,
   type PreviewAutomationScrollInput,
@@ -22,7 +24,14 @@ import {
 } from "@t3tools/contracts";
 import { constVoid } from "effect/Function";
 import * as Schema from "effect/Schema";
-import type { CDPSession, ConsoleMessage, Frame, Locator, Page } from "playwright-core";
+import type {
+  CDPSession,
+  ConsoleMessage,
+  Frame,
+  Locator,
+  Page,
+  Request as PlaywrightRequest,
+} from "playwright-core";
 import * as NodeCrypto from "node:crypto";
 import * as NodeUtil from "node:util";
 import { BrowserControlInterrupted } from "./SessionControl.ts";
@@ -238,6 +247,98 @@ export const consoleText = (message: ConsoleMessage) =>
   message.args().length > 0
     ? message.text()
     : message.text().replace(/(?<![a-z\d])data:[^,;]*[,;][\s\S]*/i, withoutDataPayload);
+
+const MAX_REQUEST_BODY_CHARS = 16_000;
+const MAX_RESPONSE_BODY_CHARS = 48_000;
+// Session credentials, often httpOnly, that the page itself cannot read.
+const REDACTED_HEADERS = new Set(["cookie", "set-cookie", "authorization", "proxy-authorization"]);
+const TEXT_CONTENT_TYPE =
+  /^(text\/|application\/([\w.+-]*\+)?(json|xml|javascript|ecmascript|x-www-form-urlencoded|graphql|x-ndjson)\b)/i;
+
+export const redactHeaders = (headers: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries(headers).map(([name, value]) => [
+      name,
+      REDACTED_HEADERS.has(name.toLowerCase()) ? "[redacted]" : value,
+    ]),
+  );
+
+const utf8 = new TextDecoder("utf-8", { fatal: true });
+
+/** Text content types decode as text; anything else only when it is valid UTF-8 without NULs. */
+export const networkBody = (
+  bytes: Uint8Array,
+  contentType: string | undefined,
+  maxChars: number,
+): PreviewAutomationNetworkBody => {
+  let text: string | undefined;
+  try {
+    const decoded = utf8.decode(bytes);
+    if ((contentType && TEXT_CONTENT_TYPE.test(contentType)) || !decoded.includes("\u0000")) {
+      text = decoded;
+    }
+  } catch {
+    text = undefined;
+  }
+  if (text === undefined) return { sizeBytes: bytes.byteLength };
+  const truncated = text.length > maxChars;
+  return {
+    text: truncated ? text.slice(0, maxChars).replace(/[\uD800-\uDBFF]$/, "") : text,
+    sizeBytes: bytes.byteLength,
+    ...(truncated ? { truncated } : {}),
+  };
+};
+
+const unavailable = (cause: unknown): PreviewAutomationNetworkBody => ({
+  unavailable:
+    cause instanceof Error ? cause.message.split("\n")[0]!.slice(0, 300) : "Body unavailable.",
+});
+
+const headerValue = (headers: Record<string, string>, name: string) =>
+  Object.entries(headers).find(([key]) => key.toLowerCase() === name)?.[1];
+
+/** Reads bodies on demand: Chromium keeps them only until its buffer evicts them or the page leaves. */
+export const networkDetail = async (
+  entry: PreviewAutomationNetworkEntry,
+  request: PlaywrightRequest,
+): Promise<PreviewAutomationNetworkDetail> => {
+  const requestHeaders = await request.allHeaders().catch(() => request.headers());
+  const postData = request.postDataBuffer();
+  const response = await request.response().catch(() => null);
+  const responseHeaders = response
+    ? await response.allHeaders().catch(() => response.headers())
+    : undefined;
+  const responseBody =
+    response === null
+      ? undefined
+      : await response
+          .body()
+          .then(
+            (bytes) =>
+              networkBody(
+                bytes,
+                headerValue(responseHeaders ?? {}, "content-type"),
+                MAX_RESPONSE_BODY_CHARS,
+              ),
+            unavailable,
+          );
+  return {
+    ...entry,
+    ...(response ? { statusText: response.statusText() } : {}),
+    requestHeaders: redactHeaders(requestHeaders),
+    ...(postData
+      ? {
+          requestBody: networkBody(
+            postData,
+            headerValue(requestHeaders, "content-type"),
+            MAX_REQUEST_BODY_CHARS,
+          ),
+        }
+      : {}),
+    ...(responseHeaders ? { responseHeaders: redactHeaders(responseHeaders) } : {}),
+    ...(responseBody ? { responseBody } : {}),
+  };
+};
 
 // Split on LF alone: a value keeps any U+2028 that a multiline regex would treat as a line end.
 const withoutTreeDataPayloads = (tree: string) =>

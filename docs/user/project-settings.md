@@ -69,3 +69,11 @@ Choose **On webhook** as a task's schedule to trigger runs from external service
 - **Deduplication & coalescing**: Set a **Duplicate request key** (e.g. `{{headers.delivery-id}}`; ignores repeats for 7 days) or a **Coalesce key** with a 10–3600s window (default 120s; runs once with the latest payload when the window closes). Coalesced updates are rate-limited to 60/min (`HTTP 429`).
 - **Offline delivery**: By default, offline environments return an error. Enable **Settings → Sharing & access → Hold webhooks while offline** to buffer T3 Connect webhooks for up to 24 hours, and optionally set **Skip requests older than** on the task.
 - **Debugging**: Open **Deliveries** from a task's menu (web/desktop) to inspect recent payloads and rendered prompts.
+
+### Webhook inbox for development
+
+When you build an app that receives webhooks (Stripe, GitHub, Clerk, and so on), ask the agent in a thread to open a webhook inbox. It gets a URL that catches requests without starting a run. Each delivery shows up in that thread as a row with the start of its body, and the agent can read every delivery's headers and body.
+
+- **Forward to your dev server**: Ask the agent to forward the inbox to your app, for example `http://localhost:3000/api/stripe`. Each delivery is passed on with its headers and body, and the sender gets your app's answer, so signature checks and retries behave as in production. Only `localhost`, `127.0.0.1`, and `[::1]` are allowed.
+- **Public URL**: With [T3 Connect](./remote-access.md), the inbox gets a public URL. Without it, the inbox answers on this server's own address: use it on your network or Tailscale, or put your own tunnel in front.
+- **Limits**: The last 50 deliveries are kept, bodies up to 1 MiB, 60 requests a minute. Ask the agent to close the inbox when you're done: its URL stops working and its deliveries are deleted. Deleting the thread closes it too. Managed policy that blocks webhooks blocks inboxes as well.

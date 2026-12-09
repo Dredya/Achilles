@@ -5875,5 +5875,15 @@
   "f8cfb0a4af931a49": "Favoritos",
   "47d674b1232b75b5": "{count, plural, =1 {Pull requests buscados} other {Pull requests buscados {count} vezes}}",
   "bd9130b2a7ca2500": "{count, plural, =1 {Tentou buscar pull requests} other {Tentou buscar pull requests {count} vezes}}",
-  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Buscando pull requests} completed {Pull requests buscados} failed {Falha ao buscar pull requests} declined {Busca de pull requests recusada} stopped {Busca de pull requests interrompida} other {Buscando pull requests}}"
+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Buscando pull requests} completed {Pull requests buscados} failed {Falha ao buscar pull requests} declined {Busca de pull requests recusada} stopped {Busca de pull requests interrompida} other {Buscando pull requests}}",
+  "16dfca94e13d044c": "{count, plural, one {Usou a caixa de webhooks {count} vez} other {Usou a caixa de webhooks {count} vezes}}",
+  "dfc0981b56ab0ed6": "{count, plural, one {Tentou usar a caixa de webhooks {count} vez} other {Tentou usar a caixa de webhooks {count} vezes}}",
+  "24031458b347eb6a": "{status, select, inProgress {Abrindo a caixa de webhooks} completed {Abriu a caixa de webhooks} failed {Falha ao abrir a caixa de webhooks} declined {Recusou-se a abrir a caixa de webhooks} stopped {Parou de abrir a caixa de webhooks} other {Abrindo a caixa de webhooks}}",
+  "c1e6d49940500a8e": "{status, select, inProgress {Lendo a caixa de webhooks} completed {Leu a caixa de webhooks} failed {Falha ao ler a caixa de webhooks} declined {Recusou-se a ler a caixa de webhooks} stopped {Parou de ler a caixa de webhooks} other {Lendo a caixa de webhooks}}",
+  "238f75142788891b": "{status, select, inProgress {Fechando a caixa de webhooks} completed {Fechou a caixa de webhooks} failed {Falha ao fechar a caixa de webhooks} declined {Recusou-se a fechar a caixa de webhooks} stopped {Parou de fechar a caixa de webhooks} other {Fechando a caixa de webhooks}}",
+  "a511f5509aac8f7d": "{status, select, inProgress {Lendo as requisições de rede do navegador de pré-visualização} completed {Leu as requisições de rede do navegador de pré-visualização} failed {Falha ao ler as requisições de rede do navegador de pré-visualização} declined {Recusou-se a ler as requisições de rede do navegador de pré-visualização} stopped {Parou de ler as requisições de rede do navegador de pré-visualização} other {Lendo as requisições de rede do navegador de pré-visualização}}",
+  "a15265f3c2f8749e": "Ler as requisições de rede do navegador de pré-visualização",
+  "25a9b812e5972a7f": "Abrir a caixa de webhooks",
+  "a9992783e5b89c38": "Ler a caixa de webhooks",
+  "f29e39583dd34e21": "Fechar a caixa de webhooks"
 }

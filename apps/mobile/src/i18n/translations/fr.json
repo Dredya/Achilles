@@ -5875,5 +5875,15 @@
   "f8cfb0a4af931a49": "Favoris",
   "47d674b1232b75b5": "{count, plural, =1 {Pull requests recherchées} other {Recherche de pull requests effectuée {count} fois}}",
   "bd9130b2a7ca2500": "{count, plural, =1 {Tentative de recherche de pull requests} other {{count} tentatives de recherche de pull requests}}",
-  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Recherche de pull requests} completed {Pull requests recherchées} failed {Échec de la recherche de pull requests} declined {Recherche de pull requests refusée} stopped {Recherche de pull requests arrêtée} other {Recherche de pull requests}}"
+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Recherche de pull requests} completed {Pull requests recherchées} failed {Échec de la recherche de pull requests} declined {Recherche de pull requests refusée} stopped {Recherche de pull requests arrêtée} other {Recherche de pull requests}}",
+  "16dfca94e13d044c": "{count, plural, one {Boîte de réception des webhooks utilisée {count} fois} other {Boîte de réception des webhooks utilisée {count} fois}}",
+  "dfc0981b56ab0ed6": "{count, plural, one {Tentative d’utiliser la boîte de réception des webhooks {count} fois} other {Tentative d’utiliser la boîte de réception des webhooks {count} fois}}",
+  "24031458b347eb6a": "{status, select, inProgress {Ouverture de la boîte de réception des webhooks} completed {Boîte de réception des webhooks ouverte} failed {Impossible d’ouvrir la boîte de réception des webhooks} declined {Refus d’ouvrir la boîte de réception des webhooks} stopped {Arrêt de l’ouverture de la boîte de réception des webhooks} other {Ouverture de la boîte de réception des webhooks}}",
+  "c1e6d49940500a8e": "{status, select, inProgress {Lecture de la boîte de réception des webhooks} completed {Boîte de réception des webhooks lue} failed {Impossible de lire la boîte de réception des webhooks} declined {Refus de lire la boîte de réception des webhooks} stopped {Arrêt de la lecture de la boîte de réception des webhooks} other {Lecture de la boîte de réception des webhooks}}",
+  "238f75142788891b": "{status, select, inProgress {Fermeture de la boîte de réception des webhooks} completed {Boîte de réception des webhooks fermée} failed {Impossible de fermer la boîte de réception des webhooks} declined {Refus de fermer la boîte de réception des webhooks} stopped {Arrêt de la fermeture de la boîte de réception des webhooks} other {Fermeture de la boîte de réception des webhooks}}",
+  "a511f5509aac8f7d": "{status, select, inProgress {Lecture des requêtes réseau du navigateur d’aperçu} completed {Requêtes réseau du navigateur d’aperçu lues} failed {Impossible de lire les requêtes réseau du navigateur d’aperçu} declined {Refus de lire les requêtes réseau du navigateur d’aperçu} stopped {Arrêt de la lecture des requêtes réseau du navigateur d’aperçu} other {Lecture des requêtes réseau du navigateur d’aperçu}}",
+  "a15265f3c2f8749e": "Lire les requêtes réseau du navigateur d’aperçu",
+  "25a9b812e5972a7f": "Ouvrir la boîte de réception des webhooks",
+  "a9992783e5b89c38": "Lire la boîte de réception des webhooks",
+  "f29e39583dd34e21": "Fermer la boîte de réception des webhooks"
 }

@@ -13292,5 +13292,15 @@
   "b85ddfca49f98ddf": "グローバル ホットキー キーボード ショートカット タスク 開始 チャット バックグラウンド ランチャー hyprland",
   "1f1516fe6715eeac": "Reset keep running in the tray to default",
   "51584d5c88c1fa9e": "Closing the window hides Achilles in the system tray, and your agents keep working. Quit from the tray icon.",
-  "3d10a81ee74100b9": "system tray close window background minimize quit agents keep working"
+  "3d10a81ee74100b9": "system tray close window background minimize quit agents keep working",
+  "16dfca94e13d044c": "{count, plural, other {Webhook 受信箱を {count} 回使用しました}}",
+  "dfc0981b56ab0ed6": "{count, plural, other {Webhook 受信箱を {count} 回使用しようとしました}}",
+  "24031458b347eb6a": "{status, select, inProgress {Webhook 受信箱を開いています} completed {Webhook 受信箱を開きました} failed {Webhook 受信箱を開けませんでした} declined {Webhook 受信箱を開くことは拒否されました} stopped {Webhook 受信箱を開くのを中止しました} other {Webhook 受信箱を開いています}}",
+  "c1e6d49940500a8e": "{status, select, inProgress {Webhook 受信箱を読み取っています} completed {Webhook 受信箱を読み取りました} failed {Webhook 受信箱を読み取れませんでした} declined {Webhook 受信箱の読み取りは拒否されました} stopped {Webhook 受信箱の読み取りを中止しました} other {Webhook 受信箱を読み取っています}}",
+  "238f75142788891b": "{status, select, inProgress {Webhook 受信箱を閉じています} completed {Webhook 受信箱を閉じました} failed {Webhook 受信箱を閉じられませんでした} declined {Webhook 受信箱を閉じることは拒否されました} stopped {Webhook 受信箱を閉じるのを中止しました} other {Webhook 受信箱を閉じています}}",
+  "a511f5509aac8f7d": "{status, select, inProgress {プレビューブラウザーのネットワークリクエストを読み取っています} completed {プレビューブラウザーのネットワークリクエストを読み取りました} failed {プレビューブラウザーのネットワークリクエストを読み取れませんでした} declined {プレビューブラウザーのネットワークリクエストの読み取りは拒否されました} stopped {プレビューブラウザーのネットワークリクエストの読み取りを中止しました} other {プレビューブラウザーのネットワークリクエストを読み取っています}}",
+  "a15265f3c2f8749e": "プレビューブラウザーのネットワークリクエストを読み取る",
+  "25a9b812e5972a7f": "Webhook 受信箱を開く",
+  "a9992783e5b89c38": "Webhook 受信箱を読み取る",
+  "f29e39583dd34e21": "Webhook 受信箱を閉じる"
 }

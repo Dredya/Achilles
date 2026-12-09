@@ -5859,5 +5859,15 @@
   "f8cfb0a4af931a49": "즐겨찾기",
   "47d674b1232b75b5": "{count, plural, =1 {풀 리퀘스트를 검색했습니다} other {풀 리퀘스트를 {count}번 검색했습니다}}",
   "bd9130b2a7ca2500": "{count, plural, =1 {풀 리퀘스트 검색을 시도했습니다} other {풀 리퀘스트 검색을 {count}번 시도했습니다}}",
-  "f0dd2a6ab5be5bf0": "{status, select, inProgress {풀 리퀘스트 검색 중} completed {풀 리퀘스트를 검색했습니다} failed {풀 리퀘스트를 검색하지 못했습니다} declined {풀 리퀘스트 검색이 거부되었습니다} stopped {풀 리퀘스트 검색을 중지했습니다} other {풀 리퀘스트 검색 중}}"
+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {풀 리퀘스트 검색 중} completed {풀 리퀘스트를 검색했습니다} failed {풀 리퀘스트를 검색하지 못했습니다} declined {풀 리퀘스트 검색이 거부되었습니다} stopped {풀 리퀘스트 검색을 중지했습니다} other {풀 리퀘스트 검색 중}}",
+  "16dfca94e13d044c": "{count, plural, other {웹훅 수신함 {count}번 사용함}}",
+  "dfc0981b56ab0ed6": "{count, plural, other {웹훅 수신함 사용 {count}회 시도함}}",
+  "24031458b347eb6a": "{status, select, inProgress {웹훅 수신함 여는 중} completed {웹훅 수신함 열림} failed {웹훅 수신함 열기 실패} declined {웹훅 수신함 열기 거부됨} stopped {웹훅 수신함 열기 중지됨} other {웹훅 수신함 여는 중}}",
+  "c1e6d49940500a8e": "{status, select, inProgress {웹훅 수신함 읽는 중} completed {웹훅 수신함 읽기 완료} failed {웹훅 수신함 읽기 실패} declined {웹훅 수신함 읽기 거부됨} stopped {웹훅 수신함 읽기 중지됨} other {웹훅 수신함 읽는 중}}",
+  "238f75142788891b": "{status, select, inProgress {웹훅 수신함 닫는 중} completed {웹훅 수신함 닫힘} failed {웹훅 수신함 닫기 실패} declined {웹훅 수신함 닫기 거부됨} stopped {웹훅 수신함 닫기 중지됨} other {웹훅 수신함 닫는 중}}",
+  "a511f5509aac8f7d": "{status, select, inProgress {미리 보기 브라우저 네트워크 요청 읽는 중} completed {미리 보기 브라우저 네트워크 요청 읽기 완료} failed {미리 보기 브라우저 네트워크 요청 읽기 실패} declined {미리 보기 브라우저 네트워크 요청 읽기 거부됨} stopped {미리 보기 브라우저 네트워크 요청 읽기 중지됨} other {미리 보기 브라우저 네트워크 요청 읽는 중}}",
+  "a15265f3c2f8749e": "미리 보기 브라우저 네트워크 요청 읽기",
+  "25a9b812e5972a7f": "웹훅 수신함 열기",
+  "a9992783e5b89c38": "웹훅 수신함 읽기",
+  "f29e39583dd34e21": "웹훅 수신함 닫기"
 }

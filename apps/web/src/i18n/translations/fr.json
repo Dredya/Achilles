@@ -13356,5 +13356,15 @@
   "b85ddfca49f98ddf": "raccourci global touche clavier lancer tâche chat arrière-plan lanceur hyprland",
   "1f1516fe6715eeac": "Reset keep running in the tray to default",
   "51584d5c88c1fa9e": "Closing the window hides Achilles in the system tray, and your agents keep working. Quit from the tray icon.",
-  "3d10a81ee74100b9": "system tray close window background minimize quit agents keep working"
+  "3d10a81ee74100b9": "system tray close window background minimize quit agents keep working",
+  "16dfca94e13d044c": "{count, plural, one {Boîte de réception des webhooks utilisée {count} fois} other {Boîte de réception des webhooks utilisée {count} fois}}",
+  "dfc0981b56ab0ed6": "{count, plural, one {Tentative d’utiliser la boîte de réception des webhooks {count} fois} other {Tentative d’utiliser la boîte de réception des webhooks {count} fois}}",
+  "24031458b347eb6a": "{status, select, inProgress {Ouverture de la boîte de réception des webhooks} completed {Boîte de réception des webhooks ouverte} failed {Impossible d’ouvrir la boîte de réception des webhooks} declined {Refus d’ouvrir la boîte de réception des webhooks} stopped {Arrêt de l’ouverture de la boîte de réception des webhooks} other {Ouverture de la boîte de réception des webhooks}}",
+  "c1e6d49940500a8e": "{status, select, inProgress {Lecture de la boîte de réception des webhooks} completed {Boîte de réception des webhooks lue} failed {Impossible de lire la boîte de réception des webhooks} declined {Refus de lire la boîte de réception des webhooks} stopped {Arrêt de la lecture de la boîte de réception des webhooks} other {Lecture de la boîte de réception des webhooks}}",
+  "238f75142788891b": "{status, select, inProgress {Fermeture de la boîte de réception des webhooks} completed {Boîte de réception des webhooks fermée} failed {Impossible de fermer la boîte de réception des webhooks} declined {Refus de fermer la boîte de réception des webhooks} stopped {Arrêt de la fermeture de la boîte de réception des webhooks} other {Fermeture de la boîte de réception des webhooks}}",
+  "a511f5509aac8f7d": "{status, select, inProgress {Lecture des requêtes réseau du navigateur d’aperçu} completed {Requêtes réseau du navigateur d’aperçu lues} failed {Impossible de lire les requêtes réseau du navigateur d’aperçu} declined {Refus de lire les requêtes réseau du navigateur d’aperçu} stopped {Arrêt de la lecture des requêtes réseau du navigateur d’aperçu} other {Lecture des requêtes réseau du navigateur d’aperçu}}",
+  "a15265f3c2f8749e": "Lire les requêtes réseau du navigateur d’aperçu",
+  "25a9b812e5972a7f": "Ouvrir la boîte de réception des webhooks",
+  "a9992783e5b89c38": "Lire la boîte de réception des webhooks",
+  "f29e39583dd34e21": "Fermer la boîte de réception des webhooks"
 }

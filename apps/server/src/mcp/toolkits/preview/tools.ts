@@ -7,6 +7,8 @@ import {
   PreviewAutomationError,
   PreviewAutomationEvaluateInput,
   PreviewAutomationNavigateInput,
+  PreviewAutomationNetworkInput,
+  PreviewAutomationNetworkResult,
   PreviewAutomationOpenInput,
   PreviewAutomationRecordingArtifact,
   PreviewAutomationRecordingStatus,
@@ -198,6 +200,19 @@ const PreviewEvaluateTool = browserTool(
   }).annotate(Tool.Title, "Evaluate JavaScript in preview"),
 );
 
+const PreviewNetworkTool = safeBrowserTool(
+  Tool.make("preview_network", {
+    description:
+      "Read the chosen tab's network requests. Without `id`: the latest entries, each with an `id`. With `id`: its request and response headers and bodies, text only and capped. Cookie and authorization headers are redacted. Bodies of pages left behind may be unavailable. Needs your tab, or an unclaimed one.",
+    parameters: PreviewAutomationNetworkInput,
+    success: Schema.Struct({ ...PreviewAutomationNetworkResult.fields, ...presentationFields }),
+    failure: PreviewToolFailure,
+    dependencies,
+  })
+    .annotate(Tool.Title, "Read browser network")
+    .annotate(Tool.Readonly, true),
+);
+
 const PreviewWaitForTool = readonlyBrowserTool(
   Tool.make("preview_wait_for", {
     description:
@@ -244,6 +259,7 @@ export const PreviewToolkit = Toolkit.make(
   PreviewSnapshotTool,
   PreviewActTool,
   PreviewEvaluateTool,
+  PreviewNetworkTool,
   PreviewWaitForTool,
   PreviewRecordingStartTool,
   PreviewRecordingStopTool,
@@ -258,6 +274,7 @@ export const PreviewStandardToolkit = Toolkit.make(
   PreviewSetAppearanceTool,
   PreviewActTool,
   PreviewEvaluateTool,
+  PreviewNetworkTool,
   PreviewWaitForTool,
   PreviewRecordingStartTool,
   PreviewRecordingStopTool,

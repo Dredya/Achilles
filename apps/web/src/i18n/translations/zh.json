@@ -13366,5 +13366,15 @@
   "b85ddfca49f98ddf": "全局 热键 键盘 快捷键 开始 任务 聊天 后台 启动器 hyprland",
   "1f1516fe6715eeac": "Reset keep running in the tray to default",
   "51584d5c88c1fa9e": "Closing the window hides Achilles in the system tray, and your agents keep working. Quit from the tray icon.",
-  "3d10a81ee74100b9": "system tray close window background minimize quit agents keep working"
+  "3d10a81ee74100b9": "system tray close window background minimize quit agents keep working",
+  "16dfca94e13d044c": "{count, plural, other {已使用 Webhook 收件箱 {count} 次}}",
+  "dfc0981b56ab0ed6": "{count, plural, other {尝试使用 Webhook 收件箱 {count} 次}}",
+  "24031458b347eb6a": "{status, select, inProgress {正在打开 Webhook 收件箱} completed {已打开 Webhook 收件箱} failed {打开 Webhook 收件箱失败} declined {已拒绝打开 Webhook 收件箱} stopped {已停止打开 Webhook 收件箱} other {正在打开 Webhook 收件箱}}",
+  "c1e6d49940500a8e": "{status, select, inProgress {正在读取 Webhook 收件箱} completed {已读取 Webhook 收件箱} failed {读取 Webhook 收件箱失败} declined {已拒绝读取 Webhook 收件箱} stopped {已停止读取 Webhook 收件箱} other {正在读取 Webhook 收件箱}}",
+  "238f75142788891b": "{status, select, inProgress {正在关闭 Webhook 收件箱} completed {已关闭 Webhook 收件箱} failed {关闭 Webhook 收件箱失败} declined {已拒绝关闭 Webhook 收件箱} stopped {已停止关闭 Webhook 收件箱} other {正在关闭 Webhook 收件箱}}",
+  "a511f5509aac8f7d": "{status, select, inProgress {正在读取预览浏览器的网络请求} completed {已读取预览浏览器的网络请求} failed {读取预览浏览器的网络请求失败} declined {已拒绝读取预览浏览器的网络请求} stopped {已停止读取预览浏览器的网络请求} other {正在读取预览浏览器的网络请求}}",
+  "a15265f3c2f8749e": "读取预览浏览器的网络请求",
+  "25a9b812e5972a7f": "打开 Webhook 收件箱",
+  "a9992783e5b89c38": "读取 Webhook 收件箱",
+  "f29e39583dd34e21": "关闭 Webhook 收件箱"
 }

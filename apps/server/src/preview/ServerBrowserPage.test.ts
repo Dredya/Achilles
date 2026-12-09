@@ -1167,3 +1167,70 @@ describe("server browser recording encoder", () => {
     }
   });
 });
+
+describe("server browser network detail", () => {
+  it("decodes text bodies, caps them, and keeps only the size of binary ones", () => {
+    const text = new TextEncoder().encode('{"ok":true}');
+    expect(ServerBrowserPage.networkBody(text, "application/json", 100)).toEqual({
+      text: '{"ok":true}',
+      sizeBytes: 11,
+    });
+    expect(ServerBrowserPage.networkBody(text, undefined, 4)).toEqual({
+      text: '{"ok',
+      sizeBytes: 11,
+      truncated: true,
+    });
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
+    expect(ServerBrowserPage.networkBody(png, "image/png", 100)).toEqual({ sizeBytes: 10 });
+  });
+
+  it("redacts credential headers whatever their case", () => {
+    expect(
+      ServerBrowserPage.redactHeaders({ "Set-Cookie": "a=1", Cookie: "b=2", accept: "*/*" }),
+    ).toEqual({ "Set-Cookie": "[redacted]", Cookie: "[redacted]", accept: "*/*" });
+  });
+
+  it("reads a fetch's headers and bodies with credentials redacted", async () => {
+    const browser = await chromium.launch({ headless: true });
+    try {
+      const page = await browser.newPage();
+      await page.route("https://api.test/**", (route) =>
+        route.fulfill({
+          status: 201,
+          contentType: "application/json",
+          headers: { "x-trace": "abc" },
+          body: '{"created":1}',
+        }),
+      );
+      await page.setContent("<p>hi</p>");
+      const requested = page.waitForRequest("https://api.test/items");
+      await page.evaluate(() => {
+        // @effect-diagnostics-next-line globalFetch:off -- runs in the page, not on the server.
+        void fetch("https://api.test/items", {
+          method: "POST",
+          headers: { authorization: "Bearer token", "content-type": "application/json" },
+          body: '{"name":"a"}',
+        });
+      });
+      const request = await requested;
+      await request.response();
+      const detail = await ServerBrowserPage.networkDetail(
+        {
+          id: "n1",
+          url: request.url(),
+          method: "POST",
+          status: 201,
+          failed: false,
+          timestamp: "",
+        },
+        request,
+      );
+      expect(detail.requestHeaders["authorization"]).toBe("[redacted]");
+      expect(detail.requestBody).toEqual({ text: '{"name":"a"}', sizeBytes: 12 });
+      expect(detail.responseHeaders?.["x-trace"]).toBe("abc");
+      expect(detail.responseBody).toEqual({ text: '{"created":1}', sizeBytes: 13 });
+    } finally {
+      await browser.close();
+    }
+  });
+});

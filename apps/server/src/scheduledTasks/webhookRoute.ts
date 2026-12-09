@@ -6,6 +6,7 @@ import * as Result from "effect/Result";
 import * as Tracer from "effect/Tracer";
 import * as HttpIncomingMessage from "effect/http/HttpIncomingMessage";
 import type * as HttpServerRequest from "effect/http/HttpServerRequest";
+import * as NodeHttpServerRequest from "@effect/platform-node/NodeHttpServerRequest";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as HttpTraceContext from "effect/http/HttpTraceContext";
 import { withRelayClientTracing } from "@t3tools/shared/relayTracing";
@@ -13,6 +14,7 @@ import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 
 import * as Metrics from "../observability/Metrics.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
+import * as WebhookInbox from "../webhookInbox/WebhookInbox.ts";
 import * as Workflows from "../workflows/Workflows.ts";
 import * as RelayDeliveryProof from "./RelayDeliveryProof.ts";
 import * as ScheduledTaskService from "./ScheduledTaskService.ts";
@@ -34,6 +36,14 @@ const json = (
     headers: { ...headers, [WEBHOOK_OUTCOME_HEADER]: outcome },
   });
 
+const servedPortOf = (request: HttpServerRequest.HttpServerRequest) => {
+  try {
+    return NodeHttpServerRequest.toIncomingMessage(request).socket.localPort;
+  } catch {
+    return undefined;
+  }
+};
+
 export const layer = HttpApiBuilder.group(
   EnvironmentHttpApi,
   "webhooks",
@@ -42,6 +52,7 @@ export const layer = HttpApiBuilder.group(
     const relayDeliveryProof = yield* RelayDeliveryProof.RelayDeliveryProof;
     const workflows = yield* Workflows.Workflows;
     const managedPolicy = yield* ManagedPolicy.ManagedPolicy;
+    const webhookInbox = yield* WebhookInbox.WebhookInbox;
     /**
      * The endpoint is raw so the signature is checked over the exact body
      * bytes; the service checks the token and signature.
@@ -103,6 +114,44 @@ export const layer = HttpApiBuilder.group(
       const relayParent = Option.isSome(relay)
         ? HttpTraceContext.fromHeaders(request.headers)
         : Option.none<Tracer.ExternalSpan>();
+      if (params.hookId.startsWith(WebhookInbox.HOOK_PREFIX)) {
+        if (ManagedPolicy.deniedBy(managedPolicy, "webhookTasks") !== undefined) {
+          return json(403, { error: "blocked_by_policy" }, "blocked_by_policy");
+        }
+        const received = yield* webhookInbox
+          .deliver({
+            hookId: params.hookId,
+            token: params.token,
+            method: request.method,
+            query: queryIndex === -1 ? "" : request.url.slice(queryIndex + 1),
+            headers,
+            body: body.value,
+            servedPort: servedPortOf(request),
+          })
+          .pipe(Effect.result);
+        if (Result.isFailure(received)) {
+          yield* Effect.logWarning("Webhook inbox delivery failed", { hookId: params.hookId });
+          return json(500, { error: "internal_error" }, "error");
+        }
+        switch (received.success._tag) {
+          case "not_found":
+            return json(404, { error: "hook_not_found" }, "not_found");
+          case "rate_limited":
+            return json(429, { error: "rate_limited" }, "rate_limited", { "retry-after": "60" });
+          case "received": {
+            const { response, forwardError, deliveryId } = received.success;
+            if (response !== null) {
+              return HttpServerResponse.uint8Array(response.body, {
+                status: response.status,
+                headers: { ...response.headers, [WEBHOOK_OUTCOME_HEADER]: "accepted" },
+              });
+            }
+            return forwardError === null
+              ? json(200, { deliveryId }, "accepted")
+              : json(502, { error: "forward_failed", deliveryId }, "error");
+          }
+        }
+      }
       if (params.hookId.startsWith(Workflows.HOOK_PREFIX)) {
         if (ManagedPolicy.deniedBy(managedPolicy, "webhookTasks") !== undefined) {
           return json(403, { error: "blocked_by_policy" }, "blocked_by_policy");

@@ -13,6 +13,7 @@ import {
   type ToolActivityIcon,
   type ThreadId,
   type PreviewAutomationOperation,
+  type PreviewAutomationNetworkResult,
   type PreviewAutomationOpenInput,
   type PreviewAutomationRecordingStatus,
   type PreviewAutomationResizeResult,
@@ -254,6 +255,9 @@ const handlers = {
         ...(toolIcon ? { toolIcon } : {}),
       })),
     ),
+  ),
+  preview_network: McpToolAccess.readsAsCaller((input) =>
+    invokeTargeted<PreviewAutomationNetworkResult>("network", input),
   ),
   preview_wait_for: McpToolAccess.readsAsCaller((input) =>
     invokeTargeted<object>("waitFor", input, input.timeoutMs),

@@ -13363,5 +13363,15 @@
   "b85ddfca49f98ddf": "globalt kortkommando snabbtangent tangentbord starta uppgift chatt bakgrund startare hyprland",
   "1f1516fe6715eeac": "Reset keep running in the tray to default",
   "51584d5c88c1fa9e": "Closing the window hides Achilles in the system tray, and your agents keep working. Quit from the tray icon.",
-  "3d10a81ee74100b9": "system tray close window background minimize quit agents keep working"
+  "3d10a81ee74100b9": "system tray close window background minimize quit agents keep working",
+  "16dfca94e13d044c": "{count, plural, one {Använde webhook-inkorgen {count} gång} other {Använde webhook-inkorgen {count} gånger}}",
+  "dfc0981b56ab0ed6": "{count, plural, one {Försökte använda webhook-inkorgen {count} gång} other {Försökte använda webhook-inkorgen {count} gånger}}",
+  "24031458b347eb6a": "{status, select, inProgress {Öppnar webhook-inkorgen} completed {Öppnade webhook-inkorgen} failed {Kunde inte öppna webhook-inkorgen} declined {Avböjde att öppna webhook-inkorgen} stopped {Slutade öppna webhook-inkorgen} other {Öppnar webhook-inkorgen}}",
+  "c1e6d49940500a8e": "{status, select, inProgress {Läser webhook-inkorgen} completed {Läste webhook-inkorgen} failed {Kunde inte läsa webhook-inkorgen} declined {Avböjde att läsa webhook-inkorgen} stopped {Slutade läsa webhook-inkorgen} other {Läser webhook-inkorgen}}",
+  "238f75142788891b": "{status, select, inProgress {Stänger webhook-inkorgen} completed {Stängde webhook-inkorgen} failed {Kunde inte stänga webhook-inkorgen} declined {Avböjde att stänga webhook-inkorgen} stopped {Slutade stänga webhook-inkorgen} other {Stänger webhook-inkorgen}}",
+  "a511f5509aac8f7d": "{status, select, inProgress {Läser förhandsvisningswebbläsarens nätverksförfrågningar} completed {Läste förhandsvisningswebbläsarens nätverksförfrågningar} failed {Kunde inte läsa förhandsvisningswebbläsarens nätverksförfrågningar} declined {Avböjde att läsa förhandsvisningswebbläsarens nätverksförfrågningar} stopped {Slutade läsa förhandsvisningswebbläsarens nätverksförfrågningar} other {Läser förhandsvisningswebbläsarens nätverksförfrågningar}}",
+  "a15265f3c2f8749e": "Läs förhandsvisningswebbläsarens nätverksförfrågningar",
+  "25a9b812e5972a7f": "Öppna webhook-inkorgen",
+  "a9992783e5b89c38": "Läs webhook-inkorgen",
+  "f29e39583dd34e21": "Stäng webhook-inkorgen"
 }

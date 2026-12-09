@@ -5881,5 +5881,15 @@
   "f8cfb0a4af931a49": "Favoriten",
   "47d674b1232b75b5": "{count, plural, =1 {Pull Requests gesucht} other {{count}-mal nach Pull Requests gesucht}}",
   "bd9130b2a7ca2500": "{count, plural, =1 {Versucht, nach Pull Requests zu suchen} other {{count}-mal versucht, nach Pull Requests zu suchen}}",
-  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Pull Requests werden gesucht} completed {Pull Requests gesucht} failed {Suche nach Pull Requests fehlgeschlagen} declined {Suche nach Pull Requests abgelehnt} stopped {Suche nach Pull Requests beendet} other {Pull Requests werden gesucht}}"
+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Pull Requests werden gesucht} completed {Pull Requests gesucht} failed {Suche nach Pull Requests fehlgeschlagen} declined {Suche nach Pull Requests abgelehnt} stopped {Suche nach Pull Requests beendet} other {Pull Requests werden gesucht}}",
+  "16dfca94e13d044c": "{count, plural, one {Webhook-Posteingang {count}-mal verwendet} other {Webhook-Posteingang {count}-mal verwendet}}",
+  "dfc0981b56ab0ed6": "{count, plural, one {Versucht, den Webhook-Posteingang {count}-mal zu verwenden} other {Versucht, den Webhook-Posteingang {count}-mal zu verwenden}}",
+  "24031458b347eb6a": "{status, select, inProgress {Webhook-Posteingang wird geöffnet} completed {Webhook-Posteingang geöffnet} failed {Webhook-Posteingang konnte nicht geöffnet werden} declined {Öffnen des Webhook-Posteingangs abgelehnt} stopped {Öffnen des Webhook-Posteingangs abgebrochen} other {Webhook-Posteingang wird geöffnet}}",
+  "c1e6d49940500a8e": "{status, select, inProgress {Webhook-Posteingang wird gelesen} completed {Webhook-Posteingang gelesen} failed {Webhook-Posteingang konnte nicht gelesen werden} declined {Lesen des Webhook-Posteingangs abgelehnt} stopped {Lesen des Webhook-Posteingangs abgebrochen} other {Webhook-Posteingang wird gelesen}}",
+  "238f75142788891b": "{status, select, inProgress {Webhook-Posteingang wird geschlossen} completed {Webhook-Posteingang geschlossen} failed {Webhook-Posteingang konnte nicht geschlossen werden} declined {Schließen des Webhook-Posteingangs abgelehnt} stopped {Schließen des Webhook-Posteingangs abgebrochen} other {Webhook-Posteingang wird geschlossen}}",
+  "a511f5509aac8f7d": "{status, select, inProgress {Netzwerkanfragen im Vorschaubrowser werden gelesen} completed {Netzwerkanfragen im Vorschaubrowser gelesen} failed {Netzwerkanfragen im Vorschaubrowser konnten nicht gelesen werden} declined {Lesen der Netzwerkanfragen im Vorschaubrowser abgelehnt} stopped {Lesen der Netzwerkanfragen im Vorschaubrowser abgebrochen} other {Netzwerkanfragen im Vorschaubrowser werden gelesen}}",
+  "a15265f3c2f8749e": "Netzwerkanfragen im Vorschaubrowser lesen",
+  "25a9b812e5972a7f": "Webhook-Posteingang öffnen",
+  "a9992783e5b89c38": "Webhook-Posteingang lesen",
+  "f29e39583dd34e21": "Webhook-Posteingang schließen"
 }

@@ -26,6 +26,8 @@ Configure defaults in **Settings → Browser**:
 
 Agents can open tabs, navigate, click, type, inspect accessibility snapshots, and take screenshots using T3 Code's `preview_*` tools.
 
+- **Console and network**: Snapshots include the tab's recent console messages and network requests. On a tab the agent drives, it can also read a request's headers and request and response bodies. Text bodies are capped, binary ones show only their size, and cookie and authorization headers are always hidden. A response body can be unavailable once the page has moved on.
+
 - Toggle **Settings → Browser → Agent browser access** (per environment or project override; takes effect when the next agent session starts).
 - **Floating preview**: By default, agent-opened tabs float over chat, and closing the right panel floats its browser tab (**Settings → Browser → Auto-show floating preview**). Turn this off to open agent tabs in the right panel instead and to close the panel without a float.
 - **Take control**: Click **Take control** before interacting with an agent's tab, and release control when you want the agent to resume.

@@ -32,6 +32,7 @@ import * as RelayDeliveryProof from "./RelayDeliveryProof.ts";
 import { WEBHOOK_MAX_BODY_BYTES } from "./webhookRoute.ts";
 import * as WebhookRoute from "./webhookRoute.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
+import * as WebhookInbox from "../webhookInbox/WebhookInbox.ts";
 import * as Workflows from "../workflows/Workflows.ts";
 
 class WebhookTestApi extends HttpApi.make("environment").add(EnvironmentHttpApi.groups.webhooks) {}
@@ -86,6 +87,34 @@ const hooks = Layer.mock(Workflows.Workflows)({
     ),
 });
 
+const inboxDeliveries: Array<WebhookInbox.WebhookInboxDeliveryInput> = [];
+const inboxResults: Record<string, WebhookInbox.WebhookInboxDeliveryResult> = {
+  forwarded: {
+    _tag: "received",
+    deliveryId: "wd_1",
+    response: {
+      status: 409,
+      headers: { "content-type": "text/plain" },
+      body: new TextEncoder().encode("duplicate"),
+    },
+    forwardError: null,
+  },
+  stored: { _tag: "received", deliveryId: "wd_2", response: null, forwardError: null },
+  unreachable: {
+    _tag: "received",
+    deliveryId: "wd_3",
+    response: null,
+    forwardError: "Nothing answered at the forward target.",
+  },
+};
+const inbox = Layer.mock(WebhookInbox.WebhookInbox)({
+  deliver: (delivery) =>
+    Effect.sync(() => {
+      inboxDeliveries.push(delivery);
+      return inboxResults[delivery.token] ?? { _tag: "not_found" };
+    }),
+});
+
 const handlerFor = (
   trigger: (
     request: WebhookTriggerRequest,
@@ -97,7 +126,7 @@ const handlerFor = (
       Layer.provide(WebhookRoute.layer),
       Layer.provide(RelayDeliveryProof.layer),
       Layer.provide(Layer.mock(ScheduledTaskService)({ triggerWebhook: trigger })),
-      Layer.provide([hooks, ManagedPolicy.layerTest()]),
+      Layer.provide([hooks, inbox, ManagedPolicy.layerTest()]),
       Layer.provide(
         Layer.mock(ServerSecretStore.ServerSecretStore)({
           get: (name) =>
@@ -153,6 +182,41 @@ describe("webhook route", () => {
       expect(workflowDeliveries[0]).toMatchObject({
         hookId: "wf-inbound.push",
         request: { method: "POST", query: "a=1", body: "hello", headers: { "x-delivery": "d1" } },
+      });
+      yield* Effect.promise(dispose);
+    }),
+  );
+
+  it.live("an inbox hook stores the delivery and answers with its forward target's response", () =>
+    Effect.gen(function* () {
+      let tasks = 0;
+      const { handler, dispose } = handlerFor(() => {
+        tasks += 1;
+        return Effect.succeed({ _tag: "not_found" });
+      });
+      const send = (token: string) =>
+        Effect.promise(() =>
+          handler(post(`/api/hooks/inbox-abc/${token}?a=1`, "{}", { "Stripe-Signature": "s" })),
+        );
+      const forwarded = yield* send("forwarded");
+      expect([forwarded.status, forwarded.headers.get("content-type")]).toEqual([
+        409,
+        "text/plain",
+      ]);
+      expect(yield* Effect.promise(() => forwarded.text())).toBe("duplicate");
+      const stored = yield* send("stored");
+      expect([stored.status, yield* Effect.promise(() => stored.json())]).toEqual([
+        200,
+        { deliveryId: "wd_2" },
+      ]);
+      expect((yield* send("unreachable")).status).toBe(502);
+      expect((yield* send("wrong")).status).toBe(404);
+      expect(tasks).toBe(0);
+      expect(inboxDeliveries[0]).toMatchObject({
+        hookId: "inbox-abc",
+        method: "POST",
+        query: "a=1",
+        headers: { "stripe-signature": "s" },
       });
       yield* Effect.promise(dispose);
     }),

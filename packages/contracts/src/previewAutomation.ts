@@ -51,6 +51,7 @@ export const PREVIEW_AUTOMATION_SERVER_OPERATIONS = [
   "hover",
   "select",
   "drag",
+  "network",
 ] as const;
 export const PreviewAutomationOperation = Schema.Literals(PREVIEW_AUTOMATION_SERVER_OPERATIONS);
 export type PreviewAutomationOperation = typeof PreviewAutomationOperation.Type;
@@ -516,14 +517,53 @@ export const PreviewAutomationConsoleEntry = Schema.Struct({
 export type PreviewAutomationConsoleEntry = typeof PreviewAutomationConsoleEntry.Type;
 
 export const PreviewAutomationNetworkEntry = Schema.Struct({
+  /** Pass to `preview_network` for headers and bodies. */
+  id: Schema.optional(Schema.String),
   url: Schema.String,
   method: Schema.String,
+  resourceType: Schema.optional(Schema.String),
   status: Schema.NullOr(Schema.Number),
   failed: Schema.Boolean,
   errorText: Schema.optional(Schema.String),
   timestamp: Schema.String,
 });
 export type PreviewAutomationNetworkEntry = typeof PreviewAutomationNetworkEntry.Type;
+
+export const PreviewAutomationNetworkInput = Schema.Struct({
+  ...PreviewAutomationTabTargetFields,
+  id: Schema.optional(TrimmedNonEmptyString).annotate({
+    description: "A network entry `id`. Returns its headers and bodies.",
+  }),
+  urlIncludes: Schema.optional(TrimmedNonEmptyString).annotate({
+    description: "Without `id`: list only entries whose URL contains this.",
+  }),
+});
+export type PreviewAutomationNetworkInput = typeof PreviewAutomationNetworkInput.Type;
+
+export const PreviewAutomationNetworkBody = Schema.Struct({
+  /** Text bodies only; absent for binary or unavailable bodies. */
+  text: Schema.optional(Schema.String),
+  sizeBytes: Schema.optional(Schema.Int),
+  truncated: Schema.optional(Schema.Boolean),
+  unavailable: Schema.optional(Schema.String),
+});
+export type PreviewAutomationNetworkBody = typeof PreviewAutomationNetworkBody.Type;
+
+export const PreviewAutomationNetworkDetail = Schema.Struct({
+  ...PreviewAutomationNetworkEntry.fields,
+  statusText: Schema.optional(Schema.String),
+  requestHeaders: Schema.Record(Schema.String, Schema.String),
+  requestBody: Schema.optional(PreviewAutomationNetworkBody),
+  responseHeaders: Schema.optional(Schema.Record(Schema.String, Schema.String)),
+  responseBody: Schema.optional(PreviewAutomationNetworkBody),
+});
+export type PreviewAutomationNetworkDetail = typeof PreviewAutomationNetworkDetail.Type;
+
+export const PreviewAutomationNetworkResult = Schema.Struct({
+  entries: Schema.optional(Schema.Array(PreviewAutomationNetworkEntry)),
+  request: Schema.optional(PreviewAutomationNetworkDetail),
+});
+export type PreviewAutomationNetworkResult = typeof PreviewAutomationNetworkResult.Type;
 
 export const PreviewAutomationActionEvent = Schema.Struct({
   id: Schema.String,

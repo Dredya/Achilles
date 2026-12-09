@@ -1204,6 +1204,23 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "webhook-inbox": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg(
+              "{count, plural, one {Used the webhook inbox {count} time} other {Used the webhook inbox {count} times}}",
+              { count },
+            ),
+          )
+        : resolve(
+            msg(
+              "{count, plural, one {Tried to use the webhook inbox {count} time} other {Tried to use the webhook inbox {count} times}}",
+              { count },
+            ),
+          );
+      break;
+    }
     case "browser": {
       const count = selected.length;
       label = done

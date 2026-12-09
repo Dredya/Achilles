@@ -1139,6 +1139,7 @@ it.effect.each(["none", "during", "after-fragment", "same-url"])(
         const request = {
           url: () => "https://example.com/pending",
           method: () => "GET",
+          resourceType: () => "document",
           isNavigationRequest: () => true,
           frame: () => page,
           failure: () => ({ errorText: "net::ERR_ABORTED" }),
@@ -1237,6 +1238,7 @@ it.effect.each([
       const request = {
         url: () => "https://example.com/pending",
         method: () => "GET",
+        resourceType: () => "document",
         isNavigationRequest: () => true,
         frame: () => page,
         failure: () => ({ errorText: "net::ERR_ABORTED" }),
@@ -2347,7 +2349,12 @@ it.effect("a tab opened to a file the browser cannot show reports the file to do
       const viewer = yield* browser.attachViewer(viewerInput(opened.tabId, true));
       const page = contexts[0]!.page;
       const pdf = "https://example.com/paper.pdf";
-      const request = { url: () => pdf, method: () => "GET", isNavigationRequest: () => true };
+      const request = {
+        url: () => pdf,
+        method: () => "GET",
+        resourceType: () => "document",
+        isNavigationRequest: () => true,
+      };
       page.emit("requestfailed", {
         ...request,
         frame: () => page,
@@ -2362,6 +2369,7 @@ it.effect("a tab opened to a file the browser cannot show reports the file to do
           page.emit("request", {
             url: () => "https://example.com/next",
             method: () => "GET",
+            resourceType: () => "document",
             isNavigationRequest: () => true,
             frame: () => page,
           });
@@ -2410,6 +2418,7 @@ it.effect(
         const navigation = (url: string) => ({
           url: () => url,
           method: () => "GET",
+          resourceType: () => "document",
           isNavigationRequest: () => true,
           frame: () => page,
           failure: () => ({ errorText: "net::ERR_CONNECTION_REFUSED" }),
@@ -2436,6 +2445,7 @@ it.effect("a request whose frame is not available yet is not a main navigation",
       const frameless = {
         url: () => "https://example.com/early",
         method: () => "GET",
+        resourceType: () => "document",
         isNavigationRequest: () => true,
         frame: () => {
           throw new Error("Frame for this navigation request is not available");
@@ -2470,6 +2480,7 @@ it.effect("an app link's aborted request leaves the page it was clicked on", () 
       const navigation = (url: string, redirectedFrom: unknown = null) => ({
         url: () => url,
         method: () => "GET",
+        resourceType: () => "document",
         isNavigationRequest: () => true,
         redirectedFrom: () => redirectedFrom,
         frame: () => page,
@@ -2511,6 +2522,7 @@ it.effect.each(["before", "during"] as const)(
         const failing = {
           url: () => "https://example.com/missing",
           method: () => "GET",
+          resourceType: () => "document",
           isNavigationRequest: () => true,
           frame: () => page,
           failure: () => ({ errorText: "net::ERR_NAME_NOT_RESOLVED" }),
@@ -4872,6 +4884,7 @@ it.effect("reports why a page failed to load while the tab shows the error page"
       const request = {
         url: () => certificateError.url,
         method: () => "GET",
+        resourceType: () => "document",
         isNavigationRequest: () => true,
         frame: () => page,
         failure: () => ({ errorText: "net::ERR_CERT_AUTHORITY_INVALID" }),

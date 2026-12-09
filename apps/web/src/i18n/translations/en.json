@@ -13360,5 +13360,15 @@
   "b85ddfca49f98ddf": "global hotkey keyboard shortcut start task chat background launcher hyprland",
   "1f1516fe6715eeac": "Reset keep running in the tray to default",
   "51584d5c88c1fa9e": "Closing the window hides Achilles in the system tray, and your agents keep working. Quit from the tray icon.",
-  "3d10a81ee74100b9": "system tray close window background minimize quit agents keep working"
+  "3d10a81ee74100b9": "system tray close window background minimize quit agents keep working",
+  "16dfca94e13d044c": "{count, plural, one {Used the webhook inbox {count} time} other {Used the webhook inbox {count} times}}",
+  "dfc0981b56ab0ed6": "{count, plural, one {Tried to use the webhook inbox {count} time} other {Tried to use the webhook inbox {count} times}}",
+  "24031458b347eb6a": "{status, select, inProgress {Opening the webhook inbox} completed {Opened the webhook inbox} failed {Failed to open the webhook inbox} declined {Declined to open the webhook inbox} stopped {Stopped opening the webhook inbox} other {Opening the webhook inbox}}",
+  "c1e6d49940500a8e": "{status, select, inProgress {Reading the webhook inbox} completed {Read the webhook inbox} failed {Failed to read the webhook inbox} declined {Declined to read the webhook inbox} stopped {Stopped reading the webhook inbox} other {Reading the webhook inbox}}",
+  "238f75142788891b": "{status, select, inProgress {Closing the webhook inbox} completed {Closed the webhook inbox} failed {Failed to close the webhook inbox} declined {Declined to close the webhook inbox} stopped {Stopped closing the webhook inbox} other {Closing the webhook inbox}}",
+  "a511f5509aac8f7d": "{status, select, inProgress {Reading preview browser network requests} completed {Read preview browser network requests} failed {Failed to read preview browser network requests} declined {Declined to read preview browser network requests} stopped {Stopped reading preview browser network requests} other {Reading preview browser network requests}}",
+  "a15265f3c2f8749e": "Read preview browser network requests",
+  "25a9b812e5972a7f": "Open the webhook inbox",
+  "a9992783e5b89c38": "Read the webhook inbox",
+  "f29e39583dd34e21": "Close the webhook inbox"
 }

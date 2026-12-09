@@ -466,6 +466,38 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
+    "Open\nOpening\nOpened\nthe webhook inbox",
+    {
+      detail: msg(
+        "{status, select, inProgress {Opening the webhook inbox} completed {Opened the webhook inbox} failed {Failed to open the webhook inbox} declined {Declined to open the webhook inbox} stopped {Stopped opening the webhook inbox} other {Opening the webhook inbox}}",
+      ),
+    },
+  ],
+  [
+    "Read\nReading\nRead\nthe webhook inbox",
+    {
+      detail: msg(
+        "{status, select, inProgress {Reading the webhook inbox} completed {Read the webhook inbox} failed {Failed to read the webhook inbox} declined {Declined to read the webhook inbox} stopped {Stopped reading the webhook inbox} other {Reading the webhook inbox}}",
+      ),
+    },
+  ],
+  [
+    "Close\nClosing\nClosed\nthe webhook inbox",
+    {
+      detail: msg(
+        "{status, select, inProgress {Closing the webhook inbox} completed {Closed the webhook inbox} failed {Failed to close the webhook inbox} declined {Declined to close the webhook inbox} stopped {Stopped closing the webhook inbox} other {Closing the webhook inbox}}",
+      ),
+    },
+  ],
+  [
+    "Read\nReading\nRead\npreview browser network requests",
+    {
+      detail: msg(
+        "{status, select, inProgress {Reading preview browser network requests} completed {Read preview browser network requests} failed {Failed to read preview browser network requests} declined {Declined to read preview browser network requests} stopped {Stopped reading preview browser network requests} other {Reading preview browser network requests}}",
+      ),
+    },
+  ],
+  [
     "Wait\nWaiting\nWaited\nfor the preview page",
     {
       detail: msg(
