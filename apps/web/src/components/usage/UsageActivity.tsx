@@ -6,12 +6,11 @@ import {
   activityWeeks,
   activityWindow,
   mergeActivityDays,
-  type ActivityTotals,
 } from "@t3tools/shared/activityHeatmap";
 import { formatCount, formatDayShort } from "@t3tools/shared/usageFormat";
 import { Link } from "@tanstack/react-router";
 import { T, useGT, useLocale, useMessages } from "gt-react";
-import { useRef, useState, type PointerEvent } from "react";
+import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { useStableCallback } from "../../hooks/useStableCallback";
@@ -68,14 +67,37 @@ export function ActivityOverview({
     (environment) => environment.days === null && environment.isPending,
   );
   const failed = environments.filter((environment) => environment.failed);
+  const gt = useGT();
+  const locale = useLocale();
+  const describeDay = (day: string) => {
+    const totals = days.get(day);
+    const date = formatDayShort(day, locale);
+    if (totals === undefined || totals.messages === 0) {
+      return gt("No activity on {date}", { date });
+    }
+    return gt(
+      "{count, plural, one {{formatted} message} other {{formatted} messages}} in {threads, plural, one {# thread} other {# threads}} on {date}",
+      {
+        count: totals.messages,
+        formatted: formatCount(totals.messages, locale),
+        threads: totals.threads,
+        date,
+      },
+    );
+  };
 
   return (
     <div className="flex flex-col gap-8">
       <ActivityHeatmap
+        title={gt(
+          "{count, plural, one {{formatted} message} other {{formatted} messages}} in the last year",
+          { count: stats.messages, formatted: formatCount(stats.messages, locale) },
+        )}
+        label={gt("Days you used Achilles")}
         weeks={activityWeeks(window)}
-        days={days}
+        count={(day) => days.get(day)?.messages ?? 0}
         peak={stats.peak}
-        messages={stats.messages}
+        describeDay={describeDay}
         loading={loading}
       />
       {failed.length > 0 ? (
@@ -91,20 +113,26 @@ export function ActivityOverview({
   );
 }
 
-function ActivityHeatmap({
+/** A year of days as a contribution graph, shaded by each day's count against the busiest. */
+export function ActivityHeatmap({
+  title,
+  action,
+  label,
   weeks,
-  days,
+  count,
   peak,
-  messages,
+  describeDay,
   loading,
 }: {
+  readonly title: ReactNode;
+  readonly action?: ReactNode;
+  readonly label: string;
   readonly weeks: ReadonlyArray<ReadonlyArray<string | null>>;
-  readonly days: ReadonlyMap<string, ActivityTotals>;
+  readonly count: (day: string) => number;
   readonly peak: number;
-  readonly messages: number;
+  readonly describeDay: (day: string) => string;
   readonly loading: boolean;
 }) {
-  const gt = useGT();
   const locale = useLocale();
   const [hovered, setHovered] = useState<{
     readonly day: string;
@@ -138,22 +166,6 @@ function ActivityHeatmap({
       label: hidden ? null : monthFormat.format(Date.parse(`${first}T00:00:00Z`)),
     };
   });
-  const describeDay = (day: string) => {
-    const totals = days.get(day);
-    const date = formatDayShort(day, locale);
-    if (totals === undefined || totals.messages === 0) {
-      return gt("No activity on {date}", { date });
-    }
-    return gt(
-      "{count, plural, one {{formatted} message} other {{formatted} messages}} in {threads, plural, one {# thread} other {# threads}} on {date}",
-      {
-        count: totals.messages,
-        formatted: formatCount(totals.messages, locale),
-        threads: totals.threads,
-        date,
-      },
-    );
-  };
   const showTip = (event: PointerEvent<HTMLDivElement>) => {
     const cell = (event.target as HTMLElement).closest<HTMLElement>("[data-day]");
     const day = cell?.dataset.day;
@@ -176,16 +188,12 @@ function ActivityHeatmap({
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-sm font-medium text-foreground">
-        {loading ? (
-          <Skeleton className="h-5 w-56" />
-        ) : (
-          gt(
-            "{count, plural, one {{formatted} message} other {{formatted} messages}} in the last year",
-            { count: messages, formatted: formatCount(messages, locale) },
-          )
-        )}
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-sm font-medium text-foreground">
+          {loading ? <Skeleton className="h-5 w-56" /> : title}
+        </h2>
+        {action}
+      </div>
       <div ref={scrollToLatest} className="overflow-x-auto rounded-lg border p-3">
         <div
           className="relative grid min-w-[42rem] grid-cols-[auto_minmax(0,1fr)] gap-x-2"
@@ -213,7 +221,7 @@ function ActivityHeatmap({
           </div>
           <div
             role="grid"
-            aria-label={gt("Days you used Achilles")}
+            aria-label={label}
             aria-busy={loading}
             className={cn(
               "grid grid-flow-col grid-rows-7 gap-0.75 transition-opacity",
@@ -232,7 +240,7 @@ function ActivityHeatmap({
                     aria-label={describeDay(day)}
                     className={cn(
                       "aspect-square rounded-xs",
-                      LEVEL_CLASS[activityLevel(days.get(day)?.messages ?? 0, peak)],
+                      LEVEL_CLASS[activityLevel(count(day), peak)],
                       hovered?.day === day && "ring-1 ring-foreground/60 ring-inset",
                     )}
                   />

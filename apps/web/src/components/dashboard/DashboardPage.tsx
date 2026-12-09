@@ -17,6 +17,7 @@ import { useUsageLimitsRefresh } from "../usage/useUsageLimitsRefresh";
 import { WorkspaceBreadcrumb, WorkspaceBreadcrumbItem } from "../WorkspaceBreadcrumb";
 import { WorkspacePageContainer } from "../WorkspacePageContainer";
 import { WorkspacePageHeader } from "../WorkspacePageHeader";
+import { GitHubContributions, refreshGitHubContributions } from "./GitHubContributions";
 
 export function DashboardPage() {
   const gt = useGT();
@@ -29,6 +30,7 @@ export function DashboardPage() {
   const refresh = () => {
     if (refreshing) return;
     refreshActivity(activityWindow());
+    refreshGitHubContributions();
     setRefreshing(true);
     void limits.refresh().finally(() => setRefreshing(false));
   };
@@ -87,6 +89,7 @@ export function DashboardPage() {
               />
             </section>
             <WorkingSessions selectedEnvironmentIds={null} />
+            <GitHubContributions />
           </WorkspacePageContainer>
         </div>
       </div>

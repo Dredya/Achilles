@@ -11,6 +11,9 @@ export const DateTime = Schema.String
 /** An RFC 3986, RFC 3987, and RFC 6570 (level 4) compliant URI string. */
 export const URI = Schema.String
 
+/** An ISO-8601 encoded date string. */
+export const Date = Schema.String
+
 /** A Git object ID. */
 export const GitObjectID = Schema.String
 

@@ -38,6 +38,12 @@ export function createSourceControlEnvironmentAtoms<R, E>(
       label: "environment-data:source-control:star",
       tag: WS_METHODS.sourceControlStar,
     }),
+    // A calendar moves by the day; refetching it on every dashboard visit spends API quota.
+    contributions: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:source-control:contributions",
+      tag: WS_METHODS.sourceControlContributions,
+      staleTimeMs: 10 * 60_000,
+    }),
     repository: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:source-control:repository",
       tag: WS_METHODS.sourceControlLookupRepository,

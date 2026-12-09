@@ -13384,5 +13384,18 @@
   "f2b4af56025672c8": "Панель",
   "3b83ac2c1d6ca9ae": "Лимиты использования",
   "2a3c80db20ea9d07": "Стоимость и токены",
-  "6070ffd7dedad3d5": "Панель Achilles"
+  "6070ffd7dedad3d5": "Панель Achilles",
+  "869e5f92c996ae43": "Нет вкладов {date}",
+  "855a076722e155cc": "{count, plural, one {{formatted} вклад} few {{formatted} вклада} many {{formatted} вкладов} other {{formatted} вклада}} {date}",
+  "77ebf58ca4c68d0e": "{count, plural, one {{formatted} вклад} few {{formatted} вклада} many {{formatted} вкладов} other {{formatted} вклада}} на GitHub за последний год",
+  "5bf7473b2acefbe4": "Ваш вклад на GitHub",
+  "1cc8dbd039185b5a": "Не удалось загрузить ваш вклад на GitHub.",
+  "df8f7e64075c88dd": [
+    {
+      "t": "Link",
+      "i": 1,
+      "c": "Войдите в GitHub"
+    },
+    ", чтобы видеть здесь свой вклад."
+  ]
 }

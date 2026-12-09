@@ -13389,5 +13389,19 @@
   "f2b4af56025672c8": "Tableau de bord",
   "3b83ac2c1d6ca9ae": "Limites d’utilisation",
   "2a3c80db20ea9d07": "Coût et jetons",
-  "6070ffd7dedad3d5": "Tableau de bord Achilles"
+  "6070ffd7dedad3d5": "Tableau de bord Achilles",
+  "869e5f92c996ae43": "Aucune contribution le {date}",
+  "855a076722e155cc": "{count, plural, one {{formatted} contribution} other {{formatted} contributions}} le {date}",
+  "77ebf58ca4c68d0e": "{count, plural, one {{formatted} contribution} other {{formatted} contributions}} sur GitHub au cours de la dernière année",
+  "5bf7473b2acefbe4": "Vos contributions GitHub",
+  "1cc8dbd039185b5a": "Impossible de charger vos contributions GitHub.",
+  "df8f7e64075c88dd": [
+    {
+      "t": "Link",
+      "i": 1,
+      "c": "Connectez-vous à GitHub"
+    },
+    " ",
+    "pour voir vos contributions ici."
+  ]
 }

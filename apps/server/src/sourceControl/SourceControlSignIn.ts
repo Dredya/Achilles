@@ -1,6 +1,9 @@
 import {
   type SourceControlAppAccess,
   type SourceControlAppAccessInput,
+  type SourceControlContributions,
+  type SourceControlContributionsError,
+  type SourceControlContributionsInput,
   SourceControlSignInError,
   type SourceControlSignInInput,
   type SourceControlSignInPrompt,
@@ -29,6 +32,9 @@ export class SourceControlSignIn extends Context.Service<
     readonly access: (input: SourceControlAppAccessInput) => Effect.Effect<SourceControlAppAccess>;
     readonly starred: (input: SourceControlStarredInput) => Effect.Effect<boolean>;
     readonly star: (input: SourceControlStarredInput) => Effect.Effect<boolean>;
+    readonly contributions: (
+      input: SourceControlContributionsInput,
+    ) => Effect.Effect<SourceControlContributions | null, SourceControlContributionsError>;
   }
 >()("t3/sourceControl/SourceControlSignIn") {}
 
@@ -75,6 +81,11 @@ const make = Effect.gen(function* () {
       const star = drivers.find(({ driver }) => driver.kind === input.provider)?.instance
         .starRepository;
       return star === undefined ? false : yield* star(input.host, input.repository);
+    }),
+    contributions: Effect.fn("SourceControlSignIn.contributions")(function* (input) {
+      const contributions = drivers.find(({ driver }) => driver.kind === input.provider)?.instance
+        .contributions;
+      return contributions === undefined ? null : yield* contributions(input.host);
     }),
   });
 });

@@ -13393,5 +13393,18 @@
   "f2b4af56025672c8": "Pulpit",
   "3b83ac2c1d6ca9ae": "Limity użycia",
   "2a3c80db20ea9d07": "Koszt i tokeny",
-  "6070ffd7dedad3d5": "Pulpit Achilles"
+  "6070ffd7dedad3d5": "Pulpit Achilles",
+  "869e5f92c996ae43": "Brak wkładów {date}",
+  "855a076722e155cc": "{count, plural, one {{formatted} wkład} few {{formatted} wkłady} many {{formatted} wkładów} other {{formatted} wkładu}} {date}",
+  "77ebf58ca4c68d0e": "{count, plural, one {{formatted} wkład} few {{formatted} wkłady} many {{formatted} wkładów} other {{formatted} wkładu}} na GitHubie w ostatnim roku",
+  "5bf7473b2acefbe4": "Twoje wkłady na GitHubie",
+  "1cc8dbd039185b5a": "Nie udało się wczytać Twoich wkładów na GitHubie.",
+  "df8f7e64075c88dd": [
+    {
+      "t": "Link",
+      "i": 1,
+      "c": "Zaloguj się do GitHuba"
+    },
+    ", aby zobaczyć tutaj swoje wkłady."
+  ]
 }

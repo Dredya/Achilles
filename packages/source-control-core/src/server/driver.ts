@@ -1,5 +1,7 @@
 import type {
   SourceControlAppAccess,
+  SourceControlContributions,
+  SourceControlContributionsError,
   SourceControlProviderKind,
   SourceControlSignInError,
   SourceControlSignInPrompt,
@@ -73,6 +75,10 @@ export interface SourceControlDriverInstance {
   readonly isRepositoryStarred?: (host: string, repository: string) => Effect.Effect<boolean>;
   /** Stars `repository` as the server's account on `host`; false when the forge refused. */
   readonly starRepository?: (host: string, repository: string) => Effect.Effect<boolean>;
+  /** The server account's contribution calendar on `host`; null when no account is signed in. */
+  readonly contributions?: (
+    host: string,
+  ) => Effect.Effect<SourceControlContributions | null, SourceControlContributionsError>;
 }
 
 /** What the server gives every driver. A driver builds anything else it needs itself. */

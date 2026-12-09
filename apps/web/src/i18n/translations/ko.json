@@ -13322,5 +13322,18 @@
   "f2b4af56025672c8": "대시보드",
   "3b83ac2c1d6ca9ae": "사용량 한도",
   "2a3c80db20ea9d07": "비용 및 토큰",
-  "6070ffd7dedad3d5": "Achilles 대시보드"
+  "6070ffd7dedad3d5": "Achilles 대시보드",
+  "869e5f92c996ae43": "{date}에 기여 없음",
+  "855a076722e155cc": "{date}에 {count, plural, other {기여 {formatted}회}}",
+  "77ebf58ca4c68d0e": "지난 1년간 GitHub에서 {count, plural, other {기여 {formatted}회}}",
+  "5bf7473b2acefbe4": "내 GitHub 기여",
+  "1cc8dbd039185b5a": "GitHub 기여를 불러오지 못했습니다.",
+  "df8f7e64075c88dd": [
+    {
+      "t": "Link",
+      "i": 1,
+      "c": "GitHub에 로그인"
+    },
+    "하면 여기에서 기여를 볼 수 있습니다."
+  ]
 }

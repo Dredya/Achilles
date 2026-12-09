@@ -503,6 +503,9 @@ import {
   SourceControlAppAccess,
   SourceControlAppAccessInput,
   SourceControlStarredInput,
+  SourceControlContributions,
+  SourceControlContributionsError,
+  SourceControlContributionsInput,
   SourceControlSignInError,
   SourceControlSignInInput,
   SourceControlSignInPrompt,
@@ -757,6 +760,7 @@ export const WS_METHODS = {
   sourceControlAppAccess: "sourceControl.appAccess",
   sourceControlStarred: "sourceControl.starred",
   sourceControlStar: "sourceControl.star",
+  sourceControlContributions: "sourceControl.contributions",
   projectCloneStart: "projectClone.start",
   projectCloneCancel: "projectClone.cancel",
   projectCloneRetry: "projectClone.retry",
@@ -1700,6 +1704,13 @@ const WsSourceControlStarRpc = Rpc.make(WS_METHODS.sourceControlStar, {
   payload: SourceControlStarredInput,
   success: Schema.Boolean,
   error: EnvironmentAuthorizationError,
+});
+
+// Null when the server has no account on the host, or the forge has no contribution calendar.
+const WsSourceControlContributionsRpc = Rpc.make(WS_METHODS.sourceControlContributions, {
+  payload: SourceControlContributionsInput,
+  success: Schema.NullOr(SourceControlContributions),
+  error: Schema.Union([EnvironmentAuthorizationError, SourceControlContributionsError]),
 });
 
 // Returns when the project exists and cloning starts; progress uses the subscription.
@@ -2757,6 +2768,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsSourceControlAppAccessRpc,
   WsSourceControlStarredRpc,
   WsSourceControlStarRpc,
+  WsSourceControlContributionsRpc,
   WsProjectCloneStartRpc,
   WsProjectCloneCancelRpc,
   WsProjectCloneRetryRpc,

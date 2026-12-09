@@ -1,5 +1,6 @@
 import * as Schema from "effect/Schema";
-import { GitRefName, PositiveInt, TrimmedNonEmptyString } from "./baseSchemas.ts";
+import { GitRefName, NonNegativeInt, PositiveInt, TrimmedNonEmptyString } from "./baseSchemas.ts";
+import { UsageDay } from "./usage.ts";
 import { VcsDriverKind } from "./vcs.ts";
 
 /** Accept unknown hosts so clients can fall back to generic presentation. */
@@ -232,6 +233,40 @@ export const SourceControlStarredInput = Schema.Struct({
   repository: TrimmedNonEmptyString,
 });
 export type SourceControlStarredInput = typeof SourceControlStarredInput.Type;
+
+export const SourceControlContributionsInput = Schema.Struct({
+  provider: SourceControlProviderKind,
+  host: TrimmedNonEmptyString,
+});
+export type SourceControlContributionsInput = typeof SourceControlContributionsInput.Type;
+
+export const SourceControlContributionDay = Schema.Struct({
+  day: UsageDay,
+  count: NonNegativeInt,
+});
+export type SourceControlContributionDay = typeof SourceControlContributionDay.Type;
+
+/** The server account's contribution calendar for the past year, as its forge counts it. */
+export const SourceControlContributions = Schema.Struct({
+  account: TrimmedNonEmptyString,
+  total: NonNegativeInt,
+  days: Schema.Array(SourceControlContributionDay),
+});
+export type SourceControlContributions = typeof SourceControlContributions.Type;
+
+export class SourceControlContributionsError extends Schema.TaggedError<SourceControlContributionsError>()(
+  "SourceControlContributionsError",
+  {
+    provider: SourceControlProviderKind,
+    host: Schema.String,
+    detail: Schema.String,
+    cause: Schema.optional(Schema.Defect()),
+  },
+) {
+  override get message(): string {
+    return this.detail;
+  }
+}
 
 export class SourceControlSignInError extends Schema.TaggedError<SourceControlSignInError>()(
   "SourceControlSignInError",

@@ -13399,5 +13399,18 @@
   "f2b4af56025672c8": "仪表板",
   "3b83ac2c1d6ca9ae": "用量限制",
   "2a3c80db20ea9d07": "费用和令牌",
-  "6070ffd7dedad3d5": "Achilles 仪表板"
+  "6070ffd7dedad3d5": "Achilles 仪表板",
+  "869e5f92c996ae43": "{date} 无贡献",
+  "855a076722e155cc": "{date} {count, plural, other {{formatted} 次贡献}}",
+  "77ebf58ca4c68d0e": "过去一年在 GitHub 上 {count, plural, other {{formatted} 次贡献}}",
+  "5bf7473b2acefbe4": "你的 GitHub 贡献",
+  "1cc8dbd039185b5a": "无法加载你的 GitHub 贡献。",
+  "df8f7e64075c88dd": [
+    {
+      "t": "Link",
+      "i": 1,
+      "c": "登录 GitHub"
+    },
+    "后即可在此查看你的贡献。"
+  ]
 }

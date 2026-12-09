@@ -13325,5 +13325,18 @@
   "f2b4af56025672c8": "ダッシュボード",
   "3b83ac2c1d6ca9ae": "使用量の上限",
   "2a3c80db20ea9d07": "コストとトークン",
-  "6070ffd7dedad3d5": "Achilles ダッシュボード"
+  "6070ffd7dedad3d5": "Achilles ダッシュボード",
+  "869e5f92c996ae43": "{date} はコントリビューションなし",
+  "855a076722e155cc": "{date} に{count, plural, other {{formatted} 件のコントリビューション}}",
+  "77ebf58ca4c68d0e": "過去 1 年間に GitHub で{count, plural, other {{formatted} 件のコントリビューション}}",
+  "5bf7473b2acefbe4": "GitHub のコントリビューション",
+  "1cc8dbd039185b5a": "GitHub のコントリビューションを読み込めませんでした。",
+  "df8f7e64075c88dd": [
+    {
+      "t": "Link",
+      "i": 1,
+      "c": "GitHub にサインイン"
+    },
+    "すると、ここにコントリビューションが表示されます。"
+  ]
 }

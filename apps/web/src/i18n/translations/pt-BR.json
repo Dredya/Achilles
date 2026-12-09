@@ -13389,5 +13389,19 @@
   "f2b4af56025672c8": "Painel",
   "3b83ac2c1d6ca9ae": "Limites de uso",
   "2a3c80db20ea9d07": "Custo e tokens",
-  "6070ffd7dedad3d5": "Painel do Achilles"
+  "6070ffd7dedad3d5": "Painel do Achilles",
+  "869e5f92c996ae43": "Nenhuma contribuição em {date}",
+  "855a076722e155cc": "{count, plural, one {{formatted} contribuição} other {{formatted} contribuições}} em {date}",
+  "77ebf58ca4c68d0e": "{count, plural, one {{formatted} contribuição} other {{formatted} contribuições}} no GitHub no último ano",
+  "5bf7473b2acefbe4": "Suas contribuições no GitHub",
+  "1cc8dbd039185b5a": "Não foi possível carregar suas contribuições no GitHub.",
+  "df8f7e64075c88dd": [
+    {
+      "t": "Link",
+      "i": 1,
+      "c": "Entre no GitHub"
+    },
+    " ",
+    "para ver suas contribuições aqui."
+  ]
 }

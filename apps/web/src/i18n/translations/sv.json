@@ -13396,5 +13396,19 @@
   "f2b4af56025672c8": "Översikt",
   "3b83ac2c1d6ca9ae": "Användningsgränser",
   "2a3c80db20ea9d07": "Kostnad och tokens",
-  "6070ffd7dedad3d5": "Achilles-översikt"
+  "6070ffd7dedad3d5": "Achilles-översikt",
+  "869e5f92c996ae43": "Inga bidrag {date}",
+  "855a076722e155cc": "{count, plural, one {{formatted} bidrag} other {{formatted} bidrag}} {date}",
+  "77ebf58ca4c68d0e": "{count, plural, one {{formatted} bidrag} other {{formatted} bidrag}} på GitHub det senaste året",
+  "5bf7473b2acefbe4": "Dina GitHub-bidrag",
+  "1cc8dbd039185b5a": "Det gick inte att läsa in dina GitHub-bidrag.",
+  "df8f7e64075c88dd": [
+    {
+      "t": "Link",
+      "i": 1,
+      "c": "Logga in på GitHub"
+    },
+    " ",
+    "för att se dina bidrag här."
+  ]
 }

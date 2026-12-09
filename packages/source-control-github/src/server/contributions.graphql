@@ -1,0 +1,17 @@
+# Without from/to GitHub returns the past year, starting on that week's Sunday, like its profile graph.
+query ViewerContributions {
+  viewer {
+    login
+    contributionsCollection {
+      contributionCalendar {
+        totalContributions
+        weeks {
+          contributionDays {
+            date
+            contributionCount
+          }
+        }
+      }
+    }
+  }
+}

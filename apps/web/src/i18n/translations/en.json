@@ -13393,5 +13393,19 @@
   "f2b4af56025672c8": "Dashboard",
   "3b83ac2c1d6ca9ae": "Usage limits",
   "2a3c80db20ea9d07": "Cost and tokens",
-  "6070ffd7dedad3d5": "Achilles dashboard"
+  "6070ffd7dedad3d5": "Achilles dashboard",
+  "869e5f92c996ae43": "No contributions on {date}",
+  "855a076722e155cc": "{count, plural, one {{formatted} contribution} other {{formatted} contributions}} on {date}",
+  "77ebf58ca4c68d0e": "{count, plural, one {{formatted} contribution} other {{formatted} contributions}} on GitHub in the last year",
+  "5bf7473b2acefbe4": "Your GitHub contributions",
+  "1cc8dbd039185b5a": "Your GitHub contributions could not load.",
+  "df8f7e64075c88dd": [
+    {
+      "t": "Link",
+      "i": 1,
+      "c": "Sign in to GitHub"
+    },
+    " ",
+    "to see your contributions here."
+  ]
 }
