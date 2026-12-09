@@ -185,3 +185,37 @@ export class UsageReadError extends Schema.TaggedError<UsageReadError>()("UsageR
     return `Usage read failed (${this.reason}): ${this.detail}`;
   }
 }
+
+/** Days the user wrote to agents, bucketed in `timeZone`. Agent-sent and deleted messages do not count. */
+export const ActivityHistoryInput = Schema.Struct({
+  sinceDay: UsageDay,
+  untilDay: UsageDay,
+  /** IANA bucketing zone; offsets fail across DST boundaries. */
+  timeZone: TrimmedNonEmptyString,
+});
+export type ActivityHistoryInput = typeof ActivityHistoryInput.Type;
+
+export const ActivityDay = Schema.Struct({
+  day: UsageDay,
+  messages: NonNegativeInt,
+  threads: NonNegativeInt,
+});
+export type ActivityDay = typeof ActivityDay.Type;
+
+export const ActivityHistory = Schema.Struct({
+  /** Only days with activity, oldest first. */
+  days: Schema.Array(ActivityDay),
+});
+export type ActivityHistory = typeof ActivityHistory.Type;
+
+export class ActivityReadError extends Schema.TaggedError<ActivityReadError>()(
+  "ActivityReadError",
+  {
+    reason: Schema.Literals(["queryFailed", "invalidWindow"]),
+    cause: Schema.optional(Schema.Defect()),
+  },
+) {
+  override get message(): string {
+    return `Activity read failed (${this.reason}).`;
+  }
+}
