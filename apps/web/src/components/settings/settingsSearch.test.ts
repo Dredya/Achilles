@@ -15,7 +15,7 @@ import {
   isSettingsSearchScopeAvailable,
   movedSettingsPath,
   searchSettings,
-  settingsNavGroups,
+  SETTINGS_NAV_GROUPS,
   SETTINGS_NAV_LABELS,
   SETTINGS_SECTION_LABELS,
   SETTINGS_SEARCH_ITEMS,
@@ -116,7 +116,7 @@ describe("searchSettings", () => {
     expect(ids("Language")).toEqual(["language", "speech-language", "dictation"]);
   });
 
-  it("shows the Secrets page in nav and search only when an environment enables secret providers", () => {
+  it("always shows the Secrets page, and finds secret providers only where they are enabled", () => {
     const availability = {
       hasCloudPublicConfig: false,
       hasEnvironment: true,
@@ -125,8 +125,8 @@ describe("searchSettings", () => {
       isWslSettingsRowVisible: false,
       hasThreadAutoSettlement: false,
     };
+    expect(SETTINGS_NAV_GROUPS.flatMap((group) => group.paths)).toContain("/settings/secrets");
     for (const enabled of [false, true]) {
-      const navPaths = settingsNavGroups(enabled).flatMap((group) => group.paths);
       const searchPaths = searchSettings(
         "1password",
         filterAvailableSettingsSearchItems({
@@ -134,7 +134,6 @@ describe("searchSettings", () => {
           hasSecretProvidersEnvironment: enabled,
         }),
       ).map((item) => item.to);
-      expect(navPaths.includes("/settings/secrets")).toBe(enabled);
       expect(searchPaths.includes("/settings/secrets")).toBe(enabled);
     }
   });

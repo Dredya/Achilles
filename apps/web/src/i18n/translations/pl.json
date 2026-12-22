@@ -10068,7 +10068,6 @@
     },
     " i zarządzaj jego dostawcami sekretów."
   ],
-  "13d4f258e93f1dc1": "Połącz środowisko, aby zarządzać dostawcami sekretów, które odczytują jego zmienne dostawcy.",
   "88466f5a03be2419": "Ustawienie dla całego środowiska. Wybierz środowisko, aby je zmienić.",
   "a3538ba5ca802bd7": [
     "Usunąć ",
@@ -13413,5 +13412,44 @@
   "3785e8d88d295e8a": "Otrzymuj wiadomości w Telegramie, gdy agent skończy, napotka błąd lub o coś zapyta, i odpowiadaj stamtąd. Utwórz bota przez @BotFather i wklej jego token. Treść wiadomości przechodzi przez Telegram.",
   "44e21b4d220cd27c": "Napisz do swojego bota, a odpowie Twoim identyfikatorem. Słucha tylko tego konta i przywita się po połączeniu.",
   "95117d5cd4fa5cdd": "Bot Telegram",
-  "91b1e6de14f75a9a": "telegram bot token telefon wiadomość powiadomienie zdalnie"
+  "91b1e6de14f75a9a": "telegram bot token telefon wiadomość powiadomienie zdalnie",
+  "3d7bb338164c04e5": "Użyj zapisanego",
+  "e42bc75c953e3233": "Zapisz na następny raz",
+  "e1a0f8f5aba2f0e2": [
+    "Zastąpi wartość zapisaną jako ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    "."
+  ],
+  "efb002239565d32f": "Zapisany sekret dla {label}",
+  "cbe8dbdb25be620b": "Wpisz wartość",
+  "5a60c8da6bc26190": "Brak zapisanych sekretów.",
+  "a4a3428a8b637872": "Dodaj sekret tutaj lub zaznacz „Zapisz na następny raz”, gdy agent poprosi o niego na czacie.",
+  "c5f7fafd38921edc": "Sekret o tej nazwie jest już zapisany.",
+  "57ae1e652f020029": "Dodaj sekret",
+  "39f686a778ef59a2": "Zastąp {name}",
+  "a251b7e1a2f3a189": "Klucz API OpenAI",
+  "6c2573ffb9eade31": "Zastąp",
+  "2a3fb5d7391611a6": "Dodaj sekret",
+  "944b9b3d9a224a9c": [
+    "Zaktualizuj Achilles na ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    ", aby zapisywać tam sekrety."
+  ],
+  "32a3144a7f1d3b3c": "To urządzenie nie może zarządzać zapisanymi sekretami.",
+  "9be5f64d59c3b345": "Wczytywanie zapisanych sekretów…",
+  "71d17a05b1f497a4": ["Zapisano ", { "i": 1, "k": "_gt_value_1", "v": "v" }],
+  "b7088cd1c566d9c9": "Zastąp",
+  "27a15f4d4bd5ee42": [
+    "Przechowywany w prywatnym pliku na ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    ". Wartość nie będzie tu ponownie wyświetlana."
+  ],
+  "cabc718fa1a5c436": "Wartość",
+  "aba29e77e52bca46": "Usuń",
+  "30fd06179b8f6b2e": ["Usunąć ", { "i": 1, "k": "_gt_value_1", "v": "v" }, "?"],
+  "db90534c939a30d7": "Gdy agent poprosi o nią następnym razem, trzeba będzie wpisać wartość ponownie.",
+  "451cf814aa956be5": "Usuń sekret",
+  "f7b1c122c5694203": "Połącz środowisko, aby zarządzać jego sekretami.",
+  "bf5b96ac1f084f8d": "Zapisane sekrety",
+  "e1a37efa47f36b50": "hasło token klucz api dane logowania użyj ponownie zapamiętaj"
 }

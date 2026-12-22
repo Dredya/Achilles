@@ -1,4 +1,5 @@
 import type { EnvironmentId, SecretProviderConfig, SecretProviderId } from "@t3tools/contracts";
+import { hasFeatureFlag } from "@t3tools/client-runtime/state/server";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { T, useGT, useMessages, Var } from "gt-react";
@@ -24,6 +25,7 @@ import {
   classifyProviderEnvironmentAccess,
   resolveRemoteOperateAccess,
 } from "./ProviderSettingsPanel.logic";
+import { SavedSecretsSettings } from "./SavedSecretsSettings";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { RedactedSensitiveText } from "./RedactedSensitiveText";
 import { useSearchableSetting } from "./settingsSearch";
@@ -39,11 +41,25 @@ export function SecretsSettingsPanel() {
   const setting = useSearchableSetting();
   const { scope, environment } = useSettingsScope();
   const connected = environment?.connection.phase === "connected";
+  if (!connected) {
+    return (
+      <SettingsPageContainer>
+        <SettingsSection {...setting("saved-secrets")}>
+          <p className="px-4 py-3 text-sm text-muted-foreground">
+            <T>Connect an environment to manage its secrets.</T>
+          </p>
+        </SettingsSection>
+      </SettingsPageContainer>
+    );
+  }
   return (
     <SettingsPageContainer>
-      {connected &&
-      environment.serverConfig !== null &&
-      environment.serverConfig.secretProviderSettings !== true ? (
+      <SavedSecretsSettings key={environment.environmentId} environment={environment} />
+      {!hasFeatureFlag(
+        environment.serverConfig,
+        "secretProviders",
+      ) ? null : environment.serverConfig !== null &&
+        environment.serverConfig.secretProviderSettings !== true ? (
         <SettingsSection {...setting("secret-providers")}>
           <p className="px-4 py-3 text-sm text-muted-foreground">
             <T>
@@ -51,21 +67,12 @@ export function SecretsSettingsPanel() {
             </T>
           </p>
         </SettingsSection>
-      ) : connected ? (
+      ) : (
         <EnvironmentSecretProviders
           key={environment.environmentId}
           environment={environment}
           projectScoped={scope.kind === "project" || scope.kind === "checkout"}
         />
-      ) : (
-        <SettingsSection {...setting("secret-providers")}>
-          <p className="px-4 py-3 text-sm text-muted-foreground">
-            <T>
-              Connect an environment to manage the secret providers its provider variables read
-              from.
-            </T>
-          </p>
-        </SettingsSection>
       )}
     </SettingsPageContainer>
   );

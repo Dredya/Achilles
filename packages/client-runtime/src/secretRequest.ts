@@ -1,5 +1,6 @@
 import { errorDisplayMessage } from "./errors/translatable.ts";
 import {
+  SAVED_SECRET_NAME_MAX_LENGTH,
   SecretReference,
   secretRequestPageUrl,
   type OrchestrationV2TurnItem,
@@ -251,9 +252,23 @@ export function secretRequestReference(
 export const secretRequestValue = (values: Readonly<Record<string, string>>, key: string) =>
   Object.hasOwn(values, key) ? (values[key] ?? "") : "";
 
+/** The name a card's value is saved under, and looked up by when a card asks for it again. */
+export function savedSecretName(
+  item: Pick<SecretRequestItem, "label" | "fields">,
+  input: Pick<SecretRequestInput, "label">,
+): string {
+  const name = item.fields === undefined ? item.label : `${item.label}: ${input.label}`;
+  return name.slice(0, SAVED_SECRET_NAME_MAX_LENGTH).trim();
+}
+
 export type SecretRequestReply =
   /** Keyed by `SecretRequestInput.key`. */
-  | { readonly type: "save"; readonly values: Readonly<Record<string, string>> }
+  | {
+      readonly type: "save";
+      readonly values: Readonly<Record<string, string>>;
+      /** Names of saved secrets that answer in place of a typed value. */
+      readonly saved?: Readonly<Record<string, string>>;
+    }
   /** Single-value cards only: the server reads it through `source`. */
   | { readonly type: "reference"; readonly source: SecretRequestSource; readonly reference: string }
   | { readonly type: "decline" };
@@ -272,10 +287,18 @@ export function secretRequestAnswerInput(
         : undefined;
     return reference === undefined ? null : { ...base, answer: { type: "reference", reference } };
   }
-  const entries = secretRequestInputs(item).map(
-    (input) => [input.key, secretRequestValue(answer.values, input.key).trim()] as const,
-  );
+  const saved = answer.saved ?? {};
+  const inputs = secretRequestInputs(item);
+  const entries = inputs
+    .filter((input) => !Object.hasOwn(saved, input.key))
+    .map((input) => [input.key, secretRequestValue(answer.values, input.key).trim()] as const);
   if (entries.some(([, value]) => value.length === 0)) return null;
+  if (entries.length < inputs.length) {
+    return {
+      ...base,
+      answer: { type: "saved", secrets: saved, values: Object.fromEntries(entries) },
+    };
+  }
   if (item.fields === undefined) {
     return { ...base, answer: { type: "save", secret: entries[0]?.[1] ?? "" } };
   }
@@ -283,7 +306,11 @@ export function secretRequestAnswerInput(
   return { ...base, answer: { type: "save", values: Object.fromEntries(entries) } };
 }
 
-const USER_FACING_FAILURE_TAGS = new Set(["SecretRequestError", "EnvironmentAuthorizationError"]);
+const USER_FACING_FAILURE_TAGS = new Set([
+  "SecretRequestError",
+  "SavedSecretError",
+  "EnvironmentAuthorizationError",
+]);
 
 /**
  * Only known server errors pass their message through: anything else (transport or encoding

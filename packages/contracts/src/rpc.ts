@@ -481,6 +481,12 @@ import {
   ScheduledTaskUpsertInput,
   ScheduledTaskMutationResult,
 } from "./scheduledTask.ts";
+import {
+  SavedSecretDeleteInput,
+  SavedSecretError,
+  SavedSecretSaveInput,
+  SavedSecretsListResult,
+} from "./savedSecret.ts";
 import { SecretRequestAnswerInput, SecretRequestError } from "./secretRequest.ts";
 import { AgentFeedbackAnswerInput, AgentFeedbackRequestError } from "./agentFeedback.ts";
 import {
@@ -691,6 +697,9 @@ export const WS_METHODS = {
   scheduledTasksRunNow: "scheduledTasks.runNow",
   scheduledTasksRotateWebhookToken: "scheduledTasks.rotateWebhookToken",
   secretsAnswerRequest: "secrets.answerRequest",
+  secretsListSaved: "secrets.listSaved",
+  secretsSave: "secrets.save",
+  secretsDeleteSaved: "secrets.deleteSaved",
   agentFeedbackAnswerRequest: "agentFeedback.answerRequest",
   guestShareCreate: "guestShare.create",
   scheduledTasksListWebhookDeliveries: "scheduledTasks.listWebhookDeliveries",
@@ -2570,6 +2579,22 @@ const WsSecretsAnswerRequestRpc = Rpc.make(WS_METHODS.secretsAnswerRequest, {
   error: Schema.Union([SecretRequestError, EnvironmentAuthorizationError]),
 });
 
+const WsSecretsListSavedRpc = Rpc.make(WS_METHODS.secretsListSaved, {
+  payload: Schema.Struct({}),
+  success: SavedSecretsListResult,
+  error: Schema.Union([SavedSecretError, EnvironmentAuthorizationError]),
+});
+
+const WsSecretsSaveRpc = Rpc.make(WS_METHODS.secretsSave, {
+  payload: SavedSecretSaveInput,
+  error: Schema.Union([SavedSecretError, EnvironmentAuthorizationError]),
+});
+
+const WsSecretsDeleteSavedRpc = Rpc.make(WS_METHODS.secretsDeleteSaved, {
+  payload: SavedSecretDeleteInput,
+  error: Schema.Union([SavedSecretError, EnvironmentAuthorizationError]),
+});
+
 const WsAgentFeedbackAnswerRequestRpc = Rpc.make(WS_METHODS.agentFeedbackAnswerRequest, {
   payload: AgentFeedbackAnswerInput,
   error: Schema.Union([AgentFeedbackRequestError, EnvironmentAuthorizationError]),
@@ -2718,6 +2743,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsScheduledTasksRunNowRpc,
   WsScheduledTasksRotateWebhookTokenRpc,
   WsSecretsAnswerRequestRpc,
+  WsSecretsListSavedRpc,
+  WsSecretsSaveRpc,
+  WsSecretsDeleteSavedRpc,
   WsAgentFeedbackAnswerRequestRpc,
   WsScheduledTasksListWebhookDeliveriesRpc,
   WsScheduledTasksGetWebhookDeliveryRpc,

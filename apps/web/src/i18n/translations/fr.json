@@ -10096,7 +10096,6 @@
     },
     " pour gérer ses fournisseurs de secrets."
   ],
-  "13d4f258e93f1dc1": "Connectez un environnement pour gérer les fournisseurs de secrets lus par ses variables de fournisseur.",
   "88466f5a03be2419": "Paramètre propre à l’environnement. Sélectionnez un environnement pour le modifier.",
   "a3538ba5ca802bd7": [
     "Supprimer ",
@@ -13410,5 +13409,44 @@
   "3785e8d88d295e8a": "Recevez des messages dans Telegram lorsqu’un agent termine, échoue ou vous pose une question, et répondez-y directement. Créez un bot avec @BotFather et collez son jeton. Le texte des messages passe par Telegram.",
   "44e21b4d220cd27c": "Écrivez à votre bot et il vous répond avec votre identifiant. Il n’obéit qu’à ce compte et vous salue une fois connecté.",
   "95117d5cd4fa5cdd": "Bot Telegram",
-  "91b1e6de14f75a9a": "telegram bot jeton téléphone message notification à distance"
+  "91b1e6de14f75a9a": "telegram bot jeton téléphone message notification à distance",
+  "3d7bb338164c04e5": "Utiliser le secret enregistré",
+  "e42bc75c953e3233": "Enregistrer pour la prochaine fois",
+  "e1a0f8f5aba2f0e2": [
+    "Remplace la valeur enregistrée sous ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    "."
+  ],
+  "efb002239565d32f": "Secret enregistré pour {label}",
+  "cbe8dbdb25be620b": "Saisir une valeur",
+  "5a60c8da6bc26190": "Aucun secret enregistré.",
+  "a4a3428a8b637872": "Ajoutez-en un ici ou cochez « Enregistrer pour la prochaine fois » lorsqu’un agent demande un secret dans une discussion.",
+  "c5f7fafd38921edc": "Un secret portant ce nom est déjà enregistré.",
+  "57ae1e652f020029": "Ajouter un secret",
+  "39f686a778ef59a2": "Remplacer {name}",
+  "a251b7e1a2f3a189": "Clé API OpenAI",
+  "6c2573ffb9eade31": "Remplacer",
+  "2a3fb5d7391611a6": "Ajouter un secret",
+  "944b9b3d9a224a9c": [
+    "Mettez à jour Achilles sur ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    " pour y enregistrer des secrets."
+  ],
+  "32a3144a7f1d3b3c": "Cet appareil n’est pas autorisé à gérer les secrets enregistrés.",
+  "9be5f64d59c3b345": "Chargement des secrets enregistrés…",
+  "71d17a05b1f497a4": ["Enregistré ", { "i": 1, "k": "_gt_value_1", "v": "v" }],
+  "b7088cd1c566d9c9": "Remplacer",
+  "27a15f4d4bd5ee42": [
+    "Stocké dans un fichier privé sur ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    ". La valeur ne sera plus jamais affichée ici."
+  ],
+  "cabc718fa1a5c436": "Valeur",
+  "aba29e77e52bca46": "Supprimer",
+  "30fd06179b8f6b2e": ["Supprimer ", { "i": 1, "k": "_gt_value_1", "v": "v" }, " ?"],
+  "db90534c939a30d7": "Vous devrez saisir à nouveau la valeur la prochaine fois qu’un agent la demandera.",
+  "451cf814aa956be5": "Supprimer le secret",
+  "f7b1c122c5694203": "Connectez un environnement pour gérer ses secrets.",
+  "bf5b96ac1f084f8d": "Secrets enregistrés",
+  "e1a37efa47f36b50": "mot de passe jeton clé api identifiant réutiliser mémoriser"
 }

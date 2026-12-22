@@ -1,6 +1,7 @@
 import * as Schema from "effect/Schema";
 
 import { ThreadId, TrimmedNonEmptyString, TurnItemId } from "./baseSchemas.ts";
+import { SavedSecretName } from "./savedSecret.ts";
 import { SecretReference } from "./secretReference.ts";
 
 /** The http(s) page a secret card may open, or null for anything else. */
@@ -28,6 +29,15 @@ export const SecretRequestAnswerInput = Schema.Struct({
     Schema.Struct({ type: Schema.Literal("decline") }),
     /** Read once through a configured secret provider; only servers advertising `secretRequestReferences` accept it. */
     Schema.Struct({ type: Schema.Literal("reference"), reference: SecretReference }),
+    /**
+     * Saved secrets by name, with any typed values beside them, both keyed by field name ("" for a
+     * request without `fields`); only servers advertising `savedSecrets` accept it.
+     */
+    Schema.Struct({
+      type: Schema.Literal("saved"),
+      secrets: Schema.Record(Schema.String, SavedSecretName),
+      values: Schema.Record(Schema.String, TrimmedNonEmptyString),
+    }),
   ]),
 });
 export type SecretRequestAnswerInput = typeof SecretRequestAnswerInput.Type;
@@ -50,6 +60,7 @@ const SECRET_REQUEST_FAILURE_MESSAGES = {
   agent_stopped: "The agent that asked has stopped, so this secret can't be used.",
   store_failed: "Could not store the secret.",
   reference_unreadable: "Could not read the secret from the secret provider.",
+  saved_secret_missing: "That saved secret no longer exists. Pick another one or enter the value.",
   record_failed: "Saved the secret, but could not update the request.",
   invalid_ref: "That secretRef is not valid.",
   read_failed: "Could not read the secret.",

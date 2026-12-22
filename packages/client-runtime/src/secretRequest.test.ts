@@ -8,6 +8,7 @@ import {
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  savedSecretName,
   secretRequestAnswerInput,
   secretRequestDisplay,
   secretRequestFailureMessage,
@@ -62,6 +63,24 @@ describe("secretRequestAnswerInput", () => {
     expect(
       secretRequestAnswerInput(login as never, { type: "save", values: { email: "a@acme.dev" } }),
     ).toBe(null);
+    // Saved secrets fill their fields; the rest still need a typed value.
+    const saved = { password: "GitHub login: Password" };
+    expect(
+      secretRequestAnswerInput(login as never, {
+        type: "save",
+        values: { email: "a@acme.dev", password: "ignored" },
+        saved,
+      }),
+    ).toEqual({
+      ...ids,
+      answer: { type: "saved", secrets: saved, values: { email: "a@acme.dev" } },
+    });
+    expect(secretRequestAnswerInput(login as never, { type: "save", values: {}, saved })).toBe(
+      null,
+    );
+    expect(savedSecretName({ ...login, label: "GitHub login" } as never, login.fields[1])).toBe(
+      "GitHub login: Password",
+    );
     // An unset field named like an Object.prototype member is empty, not that member.
     const named = { ...single, fields: [{ name: "constructor", label: "Key" }] } as const;
     expect(secretRequestAnswerInput(named as never, { type: "save", values: {} })).toBe(null);

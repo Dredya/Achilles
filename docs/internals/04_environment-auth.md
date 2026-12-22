@@ -31,7 +31,8 @@ model.
   and checks its required scope in [`RpcAuthorization.ts`](../../apps/server/src/auth/RpcAuthorization.ts).
 - **Secret references need `providers:manage`.** A request that names a secret for the server to
   read needs `providers:manage` on top of its method's scope, whether the reference is saved in
-  settings or used once, as in a secret request answered with a reference. Typed values need only
+  settings or used once, as in a secret request answered with a reference or a saved secret. Listing,
+  saving, and deleting saved secrets needs it too. Typed values need only
   the method's scope. Clients hide the secret provider picker from sessions without it.
 - **Project scripts need `orchestration:operate`.** The host runs a saved project script itself,
   on worktree creation and on settle, so saving one needs `orchestration:operate` on top of

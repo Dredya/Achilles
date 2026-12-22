@@ -10098,7 +10098,6 @@
     },
     ", um seine Geheimnisanbieter zu verwalten."
   ],
-  "13d4f258e93f1dc1": "Verbinde eine Umgebung, um die Geheimnisanbieter zu verwalten, aus denen ihre Anbietervariablen lesen.",
   "88466f5a03be2419": "Umgebungsweite Einstellung. Wähle eine Umgebung, um sie zu ändern.",
   "a3538ba5ca802bd7": [
     {
@@ -13409,5 +13408,44 @@
   "3785e8d88d295e8a": "Erhalte Nachrichten in Telegram, wenn ein Agent fertig ist, fehlschlägt oder dich etwas fragt, und antworte direkt dort. Erstelle einen Bot mit @BotFather und füge sein Token ein. Der Nachrichtentext läuft über Telegram.",
   "44e21b4d220cd27c": "Schreib deinem Bot, und er antwortet mit deiner ID. Er gehorcht nur diesem Konto und meldet sich, sobald er verbunden ist.",
   "95117d5cd4fa5cdd": "Telegram-Bot",
-  "91b1e6de14f75a9a": "telegram bot token telefon handy nachricht benachrichtigung fernzugriff"
+  "91b1e6de14f75a9a": "telegram bot token telefon handy nachricht benachrichtigung fernzugriff",
+  "3d7bb338164c04e5": "Gespeichertes verwenden",
+  "e42bc75c953e3233": "Für das nächste Mal speichern",
+  "e1a0f8f5aba2f0e2": [
+    "Ersetzt den als ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    " gespeicherten Wert."
+  ],
+  "efb002239565d32f": "Gespeichertes Geheimnis für {label}",
+  "cbe8dbdb25be620b": "Wert eingeben",
+  "5a60c8da6bc26190": "Keine gespeicherten Geheimnisse.",
+  "a4a3428a8b637872": "Füge hier eines hinzu oder aktiviere „Für das nächste Mal speichern“, wenn ein Agent in einem Chat nach einem Geheimnis fragt.",
+  "c5f7fafd38921edc": "Ein Geheimnis mit diesem Namen ist bereits gespeichert.",
+  "57ae1e652f020029": "Geheimnis hinzufügen",
+  "39f686a778ef59a2": "{name} ersetzen",
+  "a251b7e1a2f3a189": "OpenAI-API-Schlüssel",
+  "6c2573ffb9eade31": "Ersetzen",
+  "2a3fb5d7391611a6": "Geheimnis hinzufügen",
+  "944b9b3d9a224a9c": [
+    "Aktualisiere Achilles auf ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    ", um dort Geheimnisse zu speichern."
+  ],
+  "32a3144a7f1d3b3c": "Dieses Gerät darf gespeicherte Geheimnisse nicht verwalten.",
+  "9be5f64d59c3b345": "Gespeicherte Geheimnisse werden geladen…",
+  "71d17a05b1f497a4": ["Gespeichert ", { "i": 1, "k": "_gt_value_1", "v": "v" }],
+  "b7088cd1c566d9c9": "Ersetzen",
+  "27a15f4d4bd5ee42": [
+    "Wird in einer privaten Datei auf ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    " gespeichert. Der Wert wird hier nie wieder angezeigt."
+  ],
+  "cabc718fa1a5c436": "Wert",
+  "aba29e77e52bca46": "Löschen",
+  "30fd06179b8f6b2e": [{ "i": 1, "k": "_gt_value_1", "v": "v" }, " löschen?"],
+  "db90534c939a30d7": "Du musst den Wert erneut eingeben, wenn ein Agent das nächste Mal danach fragt.",
+  "451cf814aa956be5": "Geheimnis löschen",
+  "f7b1c122c5694203": "Verbinde eine Umgebung, um ihre Geheimnisse zu verwalten.",
+  "bf5b96ac1f084f8d": "Gespeicherte Geheimnisse",
+  "e1a37efa47f36b50": "Passwort Token API-Schlüssel Zugangsdaten wiederverwenden merken"
 }

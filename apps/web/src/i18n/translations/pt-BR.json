@@ -10096,7 +10096,6 @@
     },
     " para gerenciar os provedores de segredos dele."
   ],
-  "13d4f258e93f1dc1": "Conecte um ambiente para gerenciar os provedores de segredos de onde as variáveis de provedor dele leem.",
   "88466f5a03be2419": "Configuração do ambiente inteiro. Selecione um ambiente para alterá-la.",
   "a3538ba5ca802bd7": [
     "Remover ",
@@ -13410,5 +13409,44 @@
   "3785e8d88d295e8a": "Receba mensagens no Telegram quando um agente terminar, falhar ou perguntar algo, e responda por lá. Crie um bot com o @BotFather e cole o token. O texto das mensagens passa pelo Telegram.",
   "44e21b4d220cd27c": "Escreva para o seu bot e ele responde com o seu ID. Ele obedece apenas a esta conta e manda um oi quando se conecta.",
   "95117d5cd4fa5cdd": "Bot do Telegram",
-  "91b1e6de14f75a9a": "telegram bot token telefone celular mensagem notificação remoto"
+  "91b1e6de14f75a9a": "telegram bot token telefone celular mensagem notificação remoto",
+  "3d7bb338164c04e5": "Usar o salvo",
+  "e42bc75c953e3233": "Salvar para a próxima vez",
+  "e1a0f8f5aba2f0e2": [
+    "Substitui o valor salvo como ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    "."
+  ],
+  "efb002239565d32f": "Segredo salvo para {label}",
+  "cbe8dbdb25be620b": "Inserir um valor",
+  "5a60c8da6bc26190": "Nenhum segredo salvo.",
+  "a4a3428a8b637872": "Adicione um aqui ou marque “Salvar para a próxima vez” quando um agente pedir um segredo em um chat.",
+  "c5f7fafd38921edc": "Já existe um segredo salvo com esse nome.",
+  "57ae1e652f020029": "Adicionar segredo",
+  "39f686a778ef59a2": "Substituir {name}",
+  "a251b7e1a2f3a189": "Chave de API da OpenAI",
+  "6c2573ffb9eade31": "Substituir",
+  "2a3fb5d7391611a6": "Adicionar segredo",
+  "944b9b3d9a224a9c": [
+    "Atualize o Achilles em ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    " para salvar segredos lá."
+  ],
+  "32a3144a7f1d3b3c": "Este dispositivo não tem permissão para gerenciar segredos salvos.",
+  "9be5f64d59c3b345": "Carregando segredos salvos…",
+  "71d17a05b1f497a4": ["Salvo ", { "i": 1, "k": "_gt_value_1", "v": "v" }],
+  "b7088cd1c566d9c9": "Substituir",
+  "27a15f4d4bd5ee42": [
+    "Armazenado em um arquivo privado em ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    ". O valor nunca mais é exibido aqui."
+  ],
+  "cabc718fa1a5c436": "Valor",
+  "aba29e77e52bca46": "Excluir",
+  "30fd06179b8f6b2e": ["Excluir ", { "i": 1, "k": "_gt_value_1", "v": "v" }, "?"],
+  "db90534c939a30d7": "Você precisará inserir o valor novamente na próxima vez que um agente o pedir.",
+  "451cf814aa956be5": "Excluir segredo",
+  "f7b1c122c5694203": "Conecte um ambiente para gerenciar os segredos dele.",
+  "bf5b96ac1f084f8d": "Segredos salvos",
+  "e1a37efa47f36b50": "senha token chave api credencial reutilizar lembrar"
 }

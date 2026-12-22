@@ -755,6 +755,13 @@ it.effect("answering a secret request with a reference needs provider management
       ),
     ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
     expect(handled).toEqual([]);
+    const saved = { type: "saved" as const, secrets: { "": "OpenAI" }, values: {} };
+    expect(
+      yield* operate[WS_METHODS.secretsAnswerRequest]({ ...request, answer: saved }).pipe(
+        Effect.flip,
+      ),
+    ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
+    expect(handled).toEqual([]);
     // Typed values stay with the scope that runs the thread, whatever the fields are called.
     yield* operate[WS_METHODS.secretsAnswerRequest]({
       ...request,

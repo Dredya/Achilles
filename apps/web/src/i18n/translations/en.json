@@ -10105,7 +10105,6 @@
     },
     " to manage its secret providers."
   ],
-  "13d4f258e93f1dc1": "Connect an environment to manage the secret providers its provider variables read from.",
   "88466f5a03be2419": "Environment-wide setting. Select an environment to change it.",
   "a3538ba5ca802bd7": [
     "Remove ",
@@ -13414,5 +13413,44 @@
   "3785e8d88d295e8a": "Get messages in Telegram when an agent finishes, fails, or asks you something, and answer from there. Create a bot with @BotFather and paste its token. Message text passes through Telegram.",
   "44e21b4d220cd27c": "Write to your bot and it replies with your ID. It obeys only this account, and says hello here once connected.",
   "95117d5cd4fa5cdd": "Telegram bot",
-  "91b1e6de14f75a9a": "telegram bot token phone message notification remote"
+  "91b1e6de14f75a9a": "telegram bot token phone message notification remote",
+  "3d7bb338164c04e5": "Use saved",
+  "e42bc75c953e3233": "Save for next time",
+  "e1a0f8f5aba2f0e2": [
+    "This replaces the value saved as ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    "."
+  ],
+  "efb002239565d32f": "Saved secret for {label}",
+  "cbe8dbdb25be620b": "Enter a value",
+  "5a60c8da6bc26190": "No saved secrets.",
+  "a4a3428a8b637872": "Add one here, or check “Save for next time” when an agent asks for a secret in a chat.",
+  "c5f7fafd38921edc": "A secret with this name is already saved.",
+  "57ae1e652f020029": "Add secret",
+  "39f686a778ef59a2": "Replace {name}",
+  "a251b7e1a2f3a189": "OpenAI API key",
+  "6c2573ffb9eade31": "Replace",
+  "2a3fb5d7391611a6": "Add secret",
+  "944b9b3d9a224a9c": [
+    "Update Achilles on ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    " to save secrets there."
+  ],
+  "32a3144a7f1d3b3c": "This device is not allowed to manage saved secrets.",
+  "9be5f64d59c3b345": "Loading saved secrets…",
+  "71d17a05b1f497a4": ["Saved", " ", { "i": 1, "k": "_gt_value_1", "v": "v" }],
+  "b7088cd1c566d9c9": "Replace",
+  "27a15f4d4bd5ee42": [
+    "Stored in a private file on ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    ". The value is never shown here again."
+  ],
+  "cabc718fa1a5c436": "Value",
+  "aba29e77e52bca46": "Delete",
+  "30fd06179b8f6b2e": ["Delete ", { "i": 1, "k": "_gt_value_1", "v": "v" }, "?"],
+  "db90534c939a30d7": "You will need to enter the value again the next time an agent asks for it.",
+  "451cf814aa956be5": "Delete secret",
+  "f7b1c122c5694203": "Connect an environment to manage its secrets.",
+  "bf5b96ac1f084f8d": "Saved secrets",
+  "e1a37efa47f36b50": "password token api key credential reuse remember"
 }

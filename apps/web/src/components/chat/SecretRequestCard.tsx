@@ -1,5 +1,6 @@
 import { pipe } from "effect/Function";
 import {
+  savedSecretName,
   secretRequestAnswerInput,
   secretRequestDisplay,
   secretRequestFailureMessage,
@@ -22,6 +23,7 @@ import {
   AuthProvidersManageScope,
   type EnvironmentId,
   type OrchestrationV2ProjectedTurnItem,
+  type SavedSecret,
   type SecretProviderId,
 } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
@@ -36,16 +38,19 @@ import {
   MinusIcon,
   ShieldCheckIcon,
 } from "lucide-react";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 
+import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { SecretSourceSelect } from "../settings/SecretSourceInput";
+import { SavedSecretSelect } from "../settings/SavedSecretSelect";
 import { WorkLogRow } from "./WorkLog";
 
 export function SecretRequestCard(props: {
@@ -90,6 +95,19 @@ function useSecretRequestSources(environmentId: EnvironmentId) {
     : NO_SOURCES;
 }
 
+/** Null where this session cannot use saved secrets, or until they load. */
+function useSavedSecrets(environmentId: EnvironmentId): ReadonlyArray<SavedSecret> | null {
+  const supported = useAtomValue(
+    serverEnvironment.configValueAtom(environmentId),
+    (config) => config?.savedSecrets === true,
+  );
+  const canManage = useEnvironmentScope(environmentId, AuthProvidersManageScope);
+  const query = useEnvironmentQuery(
+    supported && canManage ? serverEnvironment.savedSecrets({ environmentId, input: {} }) : null,
+  );
+  return query.data?.secrets ?? null;
+}
+
 function PendingSecretRequestForm(props: {
   readonly environmentId: EnvironmentId;
   readonly item: SecretRequestItem;
@@ -112,17 +130,37 @@ function PendingSecretRequestForm(props: {
   const [sourceId, setSourceId] = useState<SecretProviderId | null>(null);
   const source = sources.find((candidate) => candidate.id === sourceId) ?? null;
   const [values, setValues] = useState<Readonly<Record<string, string>>>({});
+  const saveSecret = useAtomCommand(serverEnvironment.saveSecret, {
+    label: "save secret",
+    reportFailure: false,
+    reportDefect: false,
+  });
+  const savedSecrets = useSavedSecrets(props.environmentId);
+  // Null is a value typed in; an input not listed here takes the secret saved under its name.
+  const [picks, setPicks] = useState<ReadonlyMap<string, string | null>>(new Map());
+  const [keep, setKeep] = useState(false);
   const [reference, setReference] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Enter and click can both submit before a render.
   const inFlight = useRef(false);
   const inputs = secretRequestInputs(item, messages);
+  const isSaved = (name: string) => savedSecrets?.some((secret) => secret.name === name) === true;
+  const saved = Object.fromEntries(
+    inputs.flatMap((input) => {
+      const name = picks.has(input.key) ? picks.get(input.key) : savedSecretName(item, input);
+      return name != null && isSaved(name) ? [[input.key, name] as const] : [];
+    }),
+  );
+  const pick = (key: string, name: string | null) =>
+    setPicks((current) => new Map(current).set(key, name));
+  const typedInputs = inputs.filter((input) => !Object.hasOwn(saved, input.key));
+  const replacedNames = typedInputs.map((input) => savedSecretName(item, input)).filter(isSaved);
   const inputId = (index: number) => `${formId}-${index}`;
   const describedBy = error !== null ? `${privacyId} ${errorId}` : privacyId;
   const canSave =
     source === null
-      ? secretRequestAnswerInput(item, { type: "save", values }) !== null
+      ? secretRequestAnswerInput(item, { type: "save", values, saved }) !== null
       : reference.trim().length > 0;
 
   const send = async (reply: SecretRequestReply) => {
@@ -135,7 +173,21 @@ function PendingSecretRequestForm(props: {
     // so the card is emptied before it closes; a failed answer puts the values back.
     const typed = values;
     setValues({});
-    const result = await answer({ environmentId: props.environmentId, input }).finally(() => {
+    // Kept before the card is answered: afterwards it is gone, and so is the typed value.
+    const keepAndAnswer = async () => {
+      for (const typedInput of keep && reply.type === "save" ? typedInputs : []) {
+        const kept = await saveSecret({
+          environmentId: props.environmentId,
+          input: {
+            name: savedSecretName(item, typedInput),
+            secret: secretRequestValue(typed, typedInput.key).trim(),
+          },
+        });
+        if (kept._tag !== "Success") return kept;
+      }
+      return answer({ environmentId: props.environmentId, input });
+    };
+    const result = await keepAndAnswer().finally(() => {
       inFlight.current = false;
       setSubmitting(false);
     });
@@ -156,7 +208,7 @@ function PendingSecretRequestForm(props: {
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (source === null) {
-      void send({ type: "save", values });
+      void send({ type: "save", values, saved });
     } else if (secretRequestReference(source, reference) === undefined) {
       setError(source.invalidReferenceMessage);
     } else {
@@ -167,6 +219,21 @@ function PendingSecretRequestForm(props: {
   const link = secretRequestLink(item);
   const field = (input: SecretRequestInput, index: number) => (
     <SecretRequestField
+      picker={
+        savedSecrets !== null && savedSecrets.length > 0 ? (
+          <SavedSecretSelect
+            value={Object.hasOwn(saved, input.key) ? (saved[input.key] ?? null) : null}
+            secrets={savedSecrets}
+            label={input.label}
+            disabled={submitting}
+            onValueChange={(name) => {
+              pick(input.key, name);
+              setError(null);
+            }}
+          />
+        ) : null
+      }
+      saved={Object.hasOwn(saved, input.key)}
       key={input.key}
       id={inputId(index)}
       input={input}
@@ -176,12 +243,16 @@ function PendingSecretRequestForm(props: {
       disabled={submitting}
       invalid={error !== null}
       describedBy={describedBy}
-      onChange={(value) => setValues((current) => ({ ...current, [input.key]: value }))}
+      onChange={(value) => {
+        // Saving under this input's name must not swap the field being typed in.
+        pick(input.key, null);
+        setValues((current) => ({ ...current, [input.key]: value }));
+      }}
     />
   );
   const saveButton = (
     <Button type="submit" disabled={submitting || !canSave}>
-      <T>Save securely</T>
+      {source === null && typedInputs.length === 0 ? <T>Use saved</T> : <T>Save securely</T>}
     </Button>
   );
 
@@ -196,9 +267,12 @@ function PendingSecretRequestForm(props: {
       // leaves it alone so the reason can still be copied.
       onClick={(event) => {
         if (!(event.target instanceof Element)) return;
-        if (event.target.closest("input, button, a")) return;
+        if (event.target.closest("input, button, a, label, [role=checkbox]")) return;
         if (window.getSelection()?.isCollapsed === false) return;
-        const empty = inputs.findIndex((input) => !secretRequestValue(values, input.key).trim());
+        const empty = inputs.findIndex(
+          (input) =>
+            !Object.hasOwn(saved, input.key) && !secretRequestValue(values, input.key).trim(),
+        );
         document.getElementById(inputId(Math.max(empty, 0)))?.focus();
       }}
     >
@@ -279,6 +353,21 @@ function PendingSecretRequestForm(props: {
           {error}
         </p>
       ) : null}
+      {savedSecrets !== null && source === null && typedInputs.length > 0 ? (
+        <div className="flex min-w-0 flex-col gap-1">
+          <label className="flex w-fit items-center gap-2 text-xs text-muted-foreground">
+            <Checkbox checked={keep} disabled={submitting} onCheckedChange={setKeep} />
+            <T>Save for next time</T>
+          </label>
+          {keep && replacedNames.length > 0 ? (
+            <p className="text-xs wrap-anywhere text-muted-foreground">
+              <T>
+                This replaces the value saved as <Var>{replacedNames.join(", ")}</Var>.
+              </T>
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <p
           id={privacyId}
@@ -308,6 +397,9 @@ function SecretRequestField(props: {
   readonly id: string;
   readonly input: SecretRequestInput;
   readonly label: string | undefined;
+  readonly picker: ReactNode;
+  /** `picker` holds the answer, so there is nothing to type. */
+  readonly saved: boolean;
   readonly value: string;
   readonly disabled: boolean;
   readonly invalid: boolean;
@@ -329,7 +421,9 @@ function SecretRequestField(props: {
     field?.getBoundingClientRect();
     field?.setSelectionRange(start, end);
   };
-  const control = (
+  const control = props.saved ? (
+    props.picker
+  ) : (
     <InputGroup>
       <InputGroupInput
         ref={inputRef}
@@ -369,13 +463,22 @@ function SecretRequestField(props: {
       ) : null}
     </InputGroup>
   );
-  if (props.label === undefined) return control;
+  const row =
+    props.picker === null || props.saved ? (
+      control
+    ) : (
+      <div className="flex min-w-0 items-center gap-2">
+        {props.picker}
+        <div className="min-w-0 flex-1">{control}</div>
+      </div>
+    );
+  if (props.label === undefined) return row;
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <label htmlFor={props.id} className="text-xs font-medium text-muted-foreground">
         {props.label}
       </label>
-      {control}
+      {row}
     </div>
   );
 }

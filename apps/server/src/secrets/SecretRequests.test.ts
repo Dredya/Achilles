@@ -31,6 +31,7 @@ import * as TestClock from "effect/testing/TestClock";
 
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
+import * as SavedSecrets from "./SavedSecrets.ts";
 import * as SecretRequests from "./SecretRequests.ts";
 
 const threadId = ThreadId.make("thread-orchestrator");
@@ -71,6 +72,7 @@ const fakeVault = () => {
 const withService = <A, E>(
   body: (input: {
     readonly service: SecretRequests.SecretRequests["Service"];
+    readonly saved: SavedSecrets.SavedSecrets["Service"];
     readonly stored: Map<string, Uint8Array>;
     readonly dispatched: Array<OrchestrationV2ServerCommand>;
   }) => Effect.Effect<A, E>,
@@ -182,8 +184,16 @@ const withService = <A, E>(
     );
     return yield* Effect.gen(function* () {
       const service = yield* SecretRequests.SecretRequests;
-      return yield* body({ service, stored, dispatched });
-    }).pipe(Effect.provide(SecretRequests.layer.pipe(Layer.provide(layerDependencies))));
+      const saved = yield* SavedSecrets.SavedSecrets;
+      return yield* body({ service, saved, stored, dispatched });
+    }).pipe(
+      Effect.provide(
+        SecretRequests.layer.pipe(
+          Layer.provideMerge(SavedSecrets.layer),
+          Layer.provide(layerDependencies),
+        ),
+      ),
+    );
   });
 
 const singleFile = (saved: { readonly file: string } | { readonly files: unknown }) =>
@@ -287,6 +297,71 @@ it.effect("a reference to a secret provider that is not configured fails", () =>
       assert.deepEqual(dispatched, []);
     }),
   ),
+);
+
+it.effect("a saved secret answers a card, and stays saved for the next one", () =>
+  withService(({ service, saved, dispatched }) =>
+    Effect.gen(function* () {
+      yield* saved.save({ name: "GitHub token", secret: "ghp_kept" });
+      const missing = yield* service
+        .answer({
+          threadId,
+          turnItemId,
+          answer: { type: "saved", secrets: { "": "Deleted" }, values: {} },
+        })
+        .pipe(Effect.flip);
+      assert.equal(missing.reason, "saved_secret_missing");
+      const empty = yield* service
+        .answer({ threadId, turnItemId, answer: { type: "saved", secrets: {}, values: {} } })
+        .pipe(Effect.flip);
+      assert.equal(empty.reason, "fields_mismatch");
+      assert.deepEqual(dispatched, []);
+
+      yield* service.answer({
+        threadId,
+        turnItemId,
+        answer: { type: "saved", secrets: { "": "GitHub token" }, values: {} },
+      });
+      assert.notInclude(JSON.stringify(dispatched), "ghp_kept");
+      const ref = Option.getOrThrow(yield* service.savedRef({ threadId, turnItemId }));
+      assert.equal(yield* service.consume({ ref, projectId }), "ghp_kept");
+      assert.deepEqual(yield* saved.read("GitHub token"), Option.some("ghp_kept"));
+    }),
+  ),
+);
+
+it.effect("a card with fields mixes saved and typed values", () =>
+  Effect.gen(function* () {
+    const fileSystem = yield* FileSystem.FileSystem;
+    const directory = yield* fileSystem.makeTempDirectoryScoped();
+    yield* withService(
+      ({ service, saved }) =>
+        Effect.gen(function* () {
+          yield* saved.save({ name: "Password", secret: "kept" });
+          yield* service.answer({
+            threadId,
+            turnItemId,
+            answer: {
+              type: "saved",
+              secrets: { password: "Password" },
+              values: { email: "a@acme.dev" },
+            },
+          });
+          const written = yield* service.saveToFile({ threadId, turnItemId });
+          const files = "files" in written ? written.files : assert.fail("expected files");
+          assert.equal(yield* fileSystem.readFileString(files["email"]!), "a@acme.dev");
+          assert.equal(yield* fileSystem.readFileString(files["password"]!), "kept");
+        }).pipe(Effect.orDie),
+      {
+        directory,
+        delivery: "file",
+        fields: [
+          { name: "email", label: "Email" },
+          { name: "password", label: "Password" },
+        ],
+      },
+    );
+  }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
 
 it.effect("two concurrent uses of one ref hand the value out once", () =>

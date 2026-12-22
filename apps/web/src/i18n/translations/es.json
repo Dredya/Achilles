@@ -10094,7 +10094,6 @@
     },
     " para gestionar sus proveedores de secretos."
   ],
-  "13d4f258e93f1dc1": "Conecta un entorno para gestionar los proveedores de secretos de los que leen sus variables de proveedor.",
   "88466f5a03be2419": "Ajuste de todo el entorno. Selecciona un entorno para cambiarlo.",
   "a3538ba5ca802bd7": [
     "¿Quitar ",
@@ -13405,5 +13404,44 @@
   "3785e8d88d295e8a": "Recibe mensajes en Telegram cuando un agente termine, falle o te pregunte algo, y responde desde allí. Crea un bot con @BotFather y pega su token. El texto de los mensajes pasa por Telegram.",
   "44e21b4d220cd27c": "Escribe a tu bot y te responderá con tu ID. Solo obedece a esta cuenta y te saluda cuando se conecta.",
   "95117d5cd4fa5cdd": "Bot de Telegram",
-  "91b1e6de14f75a9a": "telegram bot token teléfono mensaje notificación remoto"
+  "91b1e6de14f75a9a": "telegram bot token teléfono mensaje notificación remoto",
+  "3d7bb338164c04e5": "Usar el guardado",
+  "e42bc75c953e3233": "Guardar para la próxima vez",
+  "e1a0f8f5aba2f0e2": [
+    "Reemplaza el valor guardado como ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    "."
+  ],
+  "efb002239565d32f": "Secreto guardado para {label}",
+  "cbe8dbdb25be620b": "Introducir un valor",
+  "5a60c8da6bc26190": "No hay secretos guardados.",
+  "a4a3428a8b637872": "Añade uno aquí o marca «Guardar para la próxima vez» cuando un agente pida un secreto en un chat.",
+  "c5f7fafd38921edc": "Ya hay un secreto guardado con este nombre.",
+  "57ae1e652f020029": "Añadir secreto",
+  "39f686a778ef59a2": "Reemplazar {name}",
+  "a251b7e1a2f3a189": "Clave de API de OpenAI",
+  "6c2573ffb9eade31": "Reemplazar",
+  "2a3fb5d7391611a6": "Añadir secreto",
+  "944b9b3d9a224a9c": [
+    "Actualiza Achilles en ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    " para guardar secretos allí."
+  ],
+  "32a3144a7f1d3b3c": "Este dispositivo no puede gestionar los secretos guardados.",
+  "9be5f64d59c3b345": "Cargando secretos guardados…",
+  "71d17a05b1f497a4": ["Guardado ", { "i": 1, "k": "_gt_value_1", "v": "v" }],
+  "b7088cd1c566d9c9": "Reemplazar",
+  "27a15f4d4bd5ee42": [
+    "Se guarda en un archivo privado en ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    ". El valor no se vuelve a mostrar aquí."
+  ],
+  "cabc718fa1a5c436": "Valor",
+  "aba29e77e52bca46": "Eliminar",
+  "30fd06179b8f6b2e": ["¿Eliminar ", { "i": 1, "k": "_gt_value_1", "v": "v" }, "?"],
+  "db90534c939a30d7": "Tendrás que volver a introducir el valor la próxima vez que un agente lo pida.",
+  "451cf814aa956be5": "Eliminar secreto",
+  "f7b1c122c5694203": "Conecta un entorno para gestionar sus secretos.",
+  "bf5b96ac1f084f8d": "Secretos guardados",
+  "e1a37efa47f36b50": "contraseña token clave api credencial reutilizar recordar"
 }

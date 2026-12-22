@@ -1572,6 +1572,14 @@ export function createServerEnvironmentAtoms<R, E>(
     concurrency: configConcurrency,
   });
 
+  const savedSecrets = createEnvironmentRpcQueryAtomFamily(runtime, {
+    label: "environment-data:server:secrets:saved",
+    tag: WS_METHODS.secretsListSaved,
+  });
+  const refreshSavedSecrets = (
+    { environmentId }: { readonly environmentId: EnvironmentId },
+    registry: AtomRegistry.AtomRegistry,
+  ) => Effect.sync(() => registry.refresh(savedSecrets({ environmentId, input: {} })));
   return {
     configValueAtom,
     runStorageCleanup: createEnvironmentRpcCommand(runtime, {
@@ -1720,6 +1728,7 @@ export function createServerEnvironmentAtoms<R, E>(
       refreshIntervalMs: 5_000,
       idleTtlMs: 0,
     }),
+    savedSecrets,
     scheduledTaskWebhookDeliveries: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:scheduled-task:webhook-deliveries",
       tag: WS_METHODS.scheduledTasksListWebhookDeliveries,
@@ -2113,6 +2122,16 @@ export function createServerEnvironmentAtoms<R, E>(
         key: ({ environmentId, input }) =>
           JSON.stringify([environmentId, input.threadId, input.turnItemId]),
       },
+    }),
+    saveSecret: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:secrets:save",
+      tag: WS_METHODS.secretsSave,
+      onSettled: refreshSavedSecrets,
+    }),
+    deleteSavedSecret: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:secrets:delete-saved",
+      tag: WS_METHODS.secretsDeleteSaved,
+      onSettled: refreshSavedSecrets,
     }),
     answerFeedbackRequest: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:agent-feedback:answer-request",

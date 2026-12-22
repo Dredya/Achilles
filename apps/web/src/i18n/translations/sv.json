@@ -10104,7 +10104,6 @@
     },
     " för att hantera dess hemlighetsleverantörer."
   ],
-  "13d4f258e93f1dc1": "Anslut en miljö för att hantera de hemlighetsleverantörer som dess leverantörsvariabler läser från.",
   "88466f5a03be2419": "Inställning för hela miljön. Välj en miljö för att ändra den.",
   "a3538ba5ca802bd7": [
     "Ta bort ",
@@ -13417,5 +13416,44 @@
   "3785e8d88d295e8a": "Få meddelanden i Telegram när en agent blir klar, misslyckas eller frågar dig något, och svara därifrån. Skapa en bot med @BotFather och klistra in dess token. Meddelandetexten går via Telegram.",
   "44e21b4d220cd27c": "Skriv till din bot så svarar den med ditt ID. Den lyder bara det här kontot och hälsar när den är ansluten.",
   "95117d5cd4fa5cdd": "Telegram-bot",
-  "91b1e6de14f75a9a": "telegram bot token telefon mobil meddelande avisering fjärr"
+  "91b1e6de14f75a9a": "telegram bot token telefon mobil meddelande avisering fjärr",
+  "3d7bb338164c04e5": "Använd sparad",
+  "e42bc75c953e3233": "Spara till nästa gång",
+  "e1a0f8f5aba2f0e2": [
+    "Ersätter värdet som sparats som ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    "."
+  ],
+  "efb002239565d32f": "Sparad hemlighet för {label}",
+  "cbe8dbdb25be620b": "Ange ett värde",
+  "5a60c8da6bc26190": "Inga sparade hemligheter.",
+  "a4a3428a8b637872": "Lägg till en här eller markera ”Spara till nästa gång” när en agent ber om en hemlighet i en chatt.",
+  "c5f7fafd38921edc": "En hemlighet med det här namnet är redan sparad.",
+  "57ae1e652f020029": "Lägg till hemlighet",
+  "39f686a778ef59a2": "Ersätt {name}",
+  "a251b7e1a2f3a189": "OpenAI API-nyckel",
+  "6c2573ffb9eade31": "Ersätt",
+  "2a3fb5d7391611a6": "Lägg till hemlighet",
+  "944b9b3d9a224a9c": [
+    "Uppdatera Achilles på ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    " för att spara hemligheter där."
+  ],
+  "32a3144a7f1d3b3c": "Den här enheten får inte hantera sparade hemligheter.",
+  "9be5f64d59c3b345": "Läser in sparade hemligheter…",
+  "71d17a05b1f497a4": ["Sparades ", { "i": 1, "k": "_gt_value_1", "v": "v" }],
+  "b7088cd1c566d9c9": "Ersätt",
+  "27a15f4d4bd5ee42": [
+    "Lagras i en privat fil på ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    ". Värdet visas aldrig här igen."
+  ],
+  "cabc718fa1a5c436": "Värde",
+  "aba29e77e52bca46": "Ta bort",
+  "30fd06179b8f6b2e": ["Ta bort ", { "i": 1, "k": "_gt_value_1", "v": "v" }, "?"],
+  "db90534c939a30d7": "Du måste ange värdet igen nästa gång en agent ber om det.",
+  "451cf814aa956be5": "Ta bort hemlighet",
+  "f7b1c122c5694203": "Anslut en miljö för att hantera dess hemligheter.",
+  "bf5b96ac1f084f8d": "Sparade hemligheter",
+  "e1a37efa47f36b50": "lösenord token api-nyckel inloggningsuppgift återanvänd kom ihåg"
 }

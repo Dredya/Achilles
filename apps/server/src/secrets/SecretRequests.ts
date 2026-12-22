@@ -30,6 +30,7 @@ import * as Semaphore from "effect/Semaphore";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as Metrics from "../observability/Metrics.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
+import * as SavedSecrets from "./SavedSecrets.ts";
 
 const SECRET_REF_PREFIX = "secret-ref:";
 const storeName = (ref: SecretRef) => `secret-request-${ref.slice(SECRET_REF_PREFIX.length)}`;
@@ -53,7 +54,7 @@ const fieldNames = (item: SecretRequestItem): ReadonlyArray<FieldName> =>
 /** The answer's value per field, or undefined when it does not answer exactly those fields. */
 function answerValues(
   item: SecretRequestItem,
-  answer: Exclude<SecretRequestAnswerInput["answer"], { readonly type: "decline" }>,
+  answer: Extract<SecretRequestAnswerInput["answer"], { readonly type: "save" | "reference" }>,
 ): ReadonlyArray<readonly [FieldName, string]> | undefined {
   if (item.fields === undefined)
     return "secret" in answer ? [[undefined, answer.secret]] : undefined;
@@ -106,6 +107,7 @@ const make = Effect.gen(function* () {
   const path = yield* Path.Path;
   const threadManagement = yield* ThreadManagementService.ThreadManagementService;
   const resolver = yield* SecretResolver.SecretResolver;
+  const savedSecrets = yield* SavedSecrets.SavedSecrets;
   // Beside the store's own files so the same owner-only directory and cleanup rules apply.
   const filesDir = store.directory === undefined ? undefined : path.join(store.directory, "files");
 
@@ -151,6 +153,28 @@ const make = Effect.gen(function* () {
     return value;
   });
 
+  /** The same answer with every saved secret's value in its place. */
+  const readSaved = Effect.fn("SecretRequests.readSaved")(function* (
+    item: SecretRequestItem,
+    answer: Extract<SecretRequestAnswerInput["answer"], { readonly type: "saved" }>,
+  ) {
+    const saved = yield* Effect.forEach(Object.entries(answer.secrets), ([field, name]) =>
+      savedSecrets.read(name).pipe(
+        Effect.mapError((cause) => new SecretRequestError({ reason: "read_failed", cause })),
+        Effect.flatMap((value) =>
+          Option.isSome(value)
+            ? Effect.succeed([field, value.value] as const)
+            : Effect.fail(new SecretRequestError({ reason: "saved_secret_missing" })),
+        ),
+      ),
+    );
+    const values = Object.fromEntries([...Object.entries(answer.values), ...saved]);
+    if (item.fields !== undefined) return { type: "save" as const, values };
+    const secret = values[""];
+    if (secret === undefined) return yield* new SecretRequestError({ reason: "fields_mismatch" });
+    return { type: "save" as const, secret };
+  });
+
   // One answer at a time: fields are stored one by one, so two racing answers could otherwise
   // each keep some of their values on one card.
   const answerLock = yield* Semaphore.make(1);
@@ -185,8 +209,10 @@ const make = Effect.gen(function* () {
         ? undefined
         : input.answer.type === "reference" && item.fields === undefined
           ? [[undefined, yield* readReference(input.answer.reference)] as const]
-          : (answerValues(item, input.answer) ??
-            (yield* new SecretRequestError({ reason: "fields_mismatch" })));
+          : (answerValues(
+              item,
+              input.answer.type === "saved" ? yield* readSaved(item, input.answer) : input.answer,
+            ) ?? (yield* new SecretRequestError({ reason: "fields_mismatch" })));
     if (values !== undefined) {
       const savedAt = yield* Clock.currentTimeMillis;
       // Cleared when interrupted too, or a retry would keep these values beside its own.
