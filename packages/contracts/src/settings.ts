@@ -1434,6 +1434,16 @@ export const CloudSpeechCredentials = Schema.Struct({
   openrouter: CloudSpeechCredential,
 });
 
+/** The server's Telegram bot. It is off without a token and obeys only `userId`. */
+export const TelegramBotSettings = Schema.Struct({
+  botToken: TrimmedString.pipe(
+    Schema.withDecodingDefault(Effect.succeed("")),
+    Schema.annotateKey({ settingsSecret: true }),
+  ),
+  /** Telegram's numeric id of the one person the bot talks to. */
+  userId: TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
+});
+
 export const ServerSettings = Schema.Struct({
   // Null means unmigrated; empty is authoritative and must not resurrect cleared preferences.
   favorites: Schema.NullOr(ModelFavorites).pipe(Schema.withDecodingDefault(Effect.succeed(null))),
@@ -1474,6 +1484,9 @@ export const ServerSettings = Schema.Struct({
   enablePreviewTunnel: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   cloudSpeechCredentials: CloudSpeechCredentials.pipe(
     Schema.withDecodingDefault(Effect.succeed({ openai: "", xai: "", openrouter: "" })),
+  ),
+  telegramBot: TelegramBotSettings.pipe(
+    Schema.withDecodingDefault(Effect.succeed({ botToken: "", userId: "" })),
   ),
   speechModelId: Schema.String.pipe(
     Schema.withDecodingDefault(Effect.succeed("handy-computer/parakeet-unified-en-0.6b-gguf")),
@@ -1953,6 +1966,12 @@ export const ServerSettingsPatch = Schema.Struct({
       openai: Schema.optionalKey(SettingsSecretValue),
       xai: Schema.optionalKey(SettingsSecretValue),
       openrouter: Schema.optionalKey(SettingsSecretValue),
+    }),
+  ),
+  telegramBot: Schema.optionalKey(
+    Schema.Struct({
+      botToken: Schema.optionalKey(TrimmedString),
+      userId: Schema.optionalKey(TrimmedString),
     }),
   ),
   speechModelId: Schema.optionalKey(Schema.String),

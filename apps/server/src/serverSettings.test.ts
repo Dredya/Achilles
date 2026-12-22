@@ -2256,6 +2256,27 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
       }).pipe(Effect.provide(layerServerSettingsWithSecrets())),
   );
 
+  it.effect("keeps the Telegram bot token in the secret store and from clients", () =>
+    Effect.gen(function* () {
+      const serverSettings = yield* ServerSettingsModule.ServerSettingsService;
+      const serverConfig = yield* ServerConfig.ServerConfig;
+      const fileSystem = yield* FileSystem.FileSystem;
+      yield* serverSettings.updateSettings({ telegramBot: { botToken: "123:secret" } });
+      // Saving the other field alone keeps the token.
+      const saved = yield* serverSettings.updateSettings({ telegramBot: { userId: "42" } });
+      assert.deepEqual(saved.telegramBot, { botToken: "123:secret", userId: "42" });
+      assert.notInclude(yield* fileSystem.readFileString(serverConfig.settingsPath), "123:secret");
+      const forClient = ServerSettingsModule.redactServerSettingsForClient(saved, {
+        secretReferences: true,
+      });
+      assert.notInclude(JSON.stringify(forClient), "123:secret");
+      assert.notEqual(forClient.telegramBot.botToken, "");
+
+      const cleared = yield* serverSettings.updateSettings({ telegramBot: { botToken: "" } });
+      assert.equal(cleared.telegramBot.botToken, "");
+    }).pipe(Effect.provide(layerServerSettingsWithSecrets())),
+  );
+
   it.effect("keeps an MCP server's OAuth client secret in the secret store", () =>
     Effect.gen(function* () {
       const serverSettings = yield* ServerSettingsModule.ServerSettingsService;

@@ -13403,5 +13403,12 @@
     },
     " ",
     "para ver suas contribuições aqui."
-  ]
+  ],
+  "86189661c3ce1ce3": "Token do bot do Telegram",
+  "ca2d7f5ab6467d48": "Desconectar o bot do Telegram",
+  "7615fb71cd255f84": "Seu ID do Telegram",
+  "3785e8d88d295e8a": "Receba mensagens no Telegram quando um agente terminar, falhar ou perguntar algo, e responda por lá. Crie um bot com o @BotFather e cole o token. O texto das mensagens passa pelo Telegram.",
+  "44e21b4d220cd27c": "Escreva para o seu bot e ele responde com o seu ID. Ele obedece apenas a esta conta e manda um oi quando se conecta.",
+  "95117d5cd4fa5cdd": "Bot do Telegram",
+  "91b1e6de14f75a9a": "telegram bot token telefone celular mensagem notificação remoto"
 }

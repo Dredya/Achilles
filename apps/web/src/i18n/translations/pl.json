@@ -13406,5 +13406,12 @@
       "c": "Zaloguj się do GitHuba"
     },
     ", aby zobaczyć tutaj swoje wkłady."
-  ]
+  ],
+  "86189661c3ce1ce3": "Token bota Telegram",
+  "ca2d7f5ab6467d48": "Odłącz bota Telegram",
+  "7615fb71cd255f84": "Twój identyfikator Telegram",
+  "3785e8d88d295e8a": "Otrzymuj wiadomości w Telegramie, gdy agent skończy, napotka błąd lub o coś zapyta, i odpowiadaj stamtąd. Utwórz bota przez @BotFather i wklej jego token. Treść wiadomości przechodzi przez Telegram.",
+  "44e21b4d220cd27c": "Napisz do swojego bota, a odpowie Twoim identyfikatorem. Słucha tylko tego konta i przywita się po połączeniu.",
+  "95117d5cd4fa5cdd": "Bot Telegram",
+  "91b1e6de14f75a9a": "telegram bot token telefon wiadomość powiadomienie zdalnie"
 }

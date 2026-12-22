@@ -13407,5 +13407,12 @@
     },
     " ",
     "to see your contributions here."
-  ]
+  ],
+  "86189661c3ce1ce3": "Telegram bot token",
+  "ca2d7f5ab6467d48": "Disconnect the Telegram bot",
+  "7615fb71cd255f84": "Your Telegram ID",
+  "3785e8d88d295e8a": "Get messages in Telegram when an agent finishes, fails, or asks you something, and answer from there. Create a bot with @BotFather and paste its token. Message text passes through Telegram.",
+  "44e21b4d220cd27c": "Write to your bot and it replies with your ID. It obeys only this account, and says hello here once connected.",
+  "95117d5cd4fa5cdd": "Telegram bot",
+  "91b1e6de14f75a9a": "telegram bot token phone message notification remote"
 }

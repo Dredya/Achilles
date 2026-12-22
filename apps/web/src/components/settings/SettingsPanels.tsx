@@ -70,6 +70,7 @@ import { useScopedModelDisabledReason } from "./useScopedModelAvailability";
 import { useOptionalSettingsScope, useSettingsScope } from "./SettingsScopeContext";
 import { scopedIdleCompaction } from "./scopedSettings";
 import { ProjectDefaultsSettings } from "./ProjectDefaultsSettings";
+import { TelegramBotSettings } from "./TelegramBotSettings";
 import { ThreadTitleInstructionsSettings } from "./ThreadTitleInstructionsSettings";
 import { SnoozePresetsRow } from "./SnoozePresetsSettings";
 import { useDesktopUpdateState } from "../../state/desktopUpdate";
@@ -858,6 +859,7 @@ export function GeneralSettingsPanel() {
   const setting = useSearchableSetting();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
+  const primaryEnvironmentId = usePrimaryEnvironmentId();
   const lastEnabledProjectGroupingMode = useRef<SidebarProjectGroupingMode>(
     readLastEnabledProjectGroupingMode(),
   );
@@ -886,6 +888,9 @@ export function GeneralSettingsPanel() {
           }
         />
         <TaskbarProgressSetting />
+        {primaryEnvironmentId === null ? null : (
+          <TelegramBotSettings key={primaryEnvironmentId} environmentId={primaryEnvironmentId} />
+        )}
       </SettingsSection>
 
       <SettingsSection id="sidebar" title={gt("Sidebar")}>

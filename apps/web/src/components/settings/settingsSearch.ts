@@ -822,6 +822,13 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("notification toast popup completion input approval failure")],
   },
   {
+    id: "telegram-bot",
+    title: msg("Telegram bot"),
+    to: "/settings/general",
+    environmentOnly: true,
+    searchTerms: [msg("telegram bot token phone message notification remote")],
+  },
+  {
     id: "taskbar-progress",
     title: msg("Taskbar progress"),
     to: "/settings/general",
