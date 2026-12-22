@@ -1,6 +1,6 @@
 {
   "name": "@t3tools/web",
-  "version": "0.1.13-achilles.9",
+  "version": "0.1.13-achilles.10",
   "private": true,
   "type": "module",
   "scripts": {
