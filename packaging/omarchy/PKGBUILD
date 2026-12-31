@@ -16,6 +16,16 @@ depends=(
   'libxcomposite' 'libxdamage' 'libxext' 'libxfixes' 'libxkbcommon' 'libxrandr' 'mesa' 'nspr'
   'nss' 'pango' 'systemd-libs' 'xdg-utils' 'zlib'
 )
+optdepends=(
+  'hyprland: live desktop control with Lua configuration'
+  'grim: live desktop screenshots'
+  'wtype: live desktop text input'
+  'python: live desktop helper'
+  'python-gobject: live desktop controls'
+  'python-cairo: live desktop indicators'
+  'gtk4: live desktop controls'
+  'gtk4-layer-shell: live desktop overlay'
+)
 # Both register the t3code:// link handler.
 conflicts=('t3code' 't3code-bin' 't3code-nightly-bin' 't3code-custom')
 replaces=('t3code-custom')

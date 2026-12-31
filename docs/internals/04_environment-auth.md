@@ -60,6 +60,13 @@ model.
   picks its own modes, so only a caller at the broadest mode a thread may run in here (full access,
   or an administrator's ceiling below it) can start or change runs, change what workflows store, or
   read webhook paths. Narrower callers can still read runs.
+- **Live desktop consent belongs to the host seat.** A thread credential can request the
+  [native helper](../../apps/server/src/computerUse/live.py) only during a local full-access
+  turn. It cannot grant consent, resume control, or approve an input. An image is untrusted
+  evidence. The helper checks a single-use frame and requires local review of every operation
+  beyond motion and observation because the same click can focus a field or authorize a payment.
+  Keep these images and input values out of the MCP result recovery cache. Provider transcripts
+  can still contain both. A same-user process with independent desktop access is trusted.
 - **A project's worktree layout commands run only as a person approved them.** The commands come
   from the project folder's `t3.json` and run as the server's OS user, so each runs only after a
   client session holding `terminal:operate` approved its exact text for that project.

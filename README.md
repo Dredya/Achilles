@@ -13,6 +13,7 @@ Achilles keeps everything T3 Code does: it runs your coding agents (Claude Code,
 
 ## What's different from T3 Code
 
+- **[Live desktop control on Hyprland](docs/user/live-desktop.md).** Ask a vision-capable agent to use `computer_use`. Review each proposed input on your desktop and press F12 to stop.
 - **Live video wallpaper.** Three themes with their own looping video (Aurora, Nebula, Daybreak), or your own MP4/WebM video or photo (PNG, JPEG, WebP, GIF, AVIF), shown behind see-through panels. Settings → Appearance → Live wallpaper.
 - **See-through window.** Your desktop shows through the app's panels. Windows 11 blurs it, and on Linux your compositor decides (Hyprland blurs it).
 - **The wallpaper reacts to your agents.** It dims while every agent is idle, glows while one works, and pulses once when one needs you or fails. Settings → Appearance → Live wallpaper → React to agents.

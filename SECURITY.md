@@ -38,6 +38,10 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
 | Managed policy                                                                                   | Admin-deployed file, read at startup                                     | Ceilings and locks the server enforces for every client.                                                                                                                                                                 |
 | Preview pages, HTML renders, file previews, agent output                                         | Rendered by clients                                                      | Untrusted content. It must never run script in the app's origin or reach Electron IPC or Node.                                                                                                                           |
 
+[Live desktop](docs/user/live-desktop.md) requires local consent on the host in addition to
+a full-access thread. Its stop control revokes the helper session. It cannot constrain
+other processes already running as that OS user.
+
 ## A real finding crosses one of these
 
 1. **No credential → session.** Any route or socket granting access without

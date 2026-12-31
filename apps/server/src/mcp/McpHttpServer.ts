@@ -36,6 +36,9 @@ import { parseBearerToken } from "../auth/EnvironmentAuth.ts";
 import * as SessionStore from "../auth/SessionStore.ts";
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import * as ComputerUse from "../computerUse/ComputerUse.ts";
+import * as ComputerUseHandlers from "./toolkits/computerUse/handlers.ts";
+import { ComputerUseTool, ComputerUseToolkit } from "./toolkits/computerUse/tools.ts";
 import * as DeviceService from "../device/DeviceService.ts";
 import * as HtmlRender from "../htmlRender/HtmlRender.ts";
 import * as MilestoneEvents from "../milestones/MilestoneEvents.ts";
@@ -858,7 +861,7 @@ const registerPreviewSnapshot = Effect.fn("McpHttpServer.registerPreviewSnapshot
 });
 
 interface ImageToolResult {
-  readonly screenshot: {
+  readonly screenshot?: {
     readonly mimeType: "image/png";
     readonly data: string;
     readonly width: number;
@@ -963,6 +966,15 @@ const registerImageTool = Effect.fn("McpHttpServer.registerImageTool")(function*
             onFailure: imageToolFailure(tool.name, operation, failureText),
             onSuccess: ({ encodedResult }) => {
               const { screenshot, ...rest } = encodedResult as ImageToolResult;
+              if (!screenshot) {
+                return Effect.succeed(
+                  new McpSchema.CallToolResult({
+                    isError: false,
+                    structuredContent: rest,
+                    content: [{ type: "text", text: JSON.stringify(rest) }],
+                  }),
+                );
+              }
               const metadata = {
                 ...rest,
                 screenshot: {
@@ -990,6 +1002,26 @@ const registerImageTool = Effect.fn("McpHttpServer.registerImageTool")(function*
         );
       }),
   });
+});
+
+const registerComputerUse = Effect.fn("McpHttpServer.registerComputerUse")(function* () {
+  const desktop = yield* ComputerUse.ComputerUse;
+  const threads = yield* ThreadManagementService.ThreadManagementService;
+  const built = yield* decodeAsAdvertised(ComputerUseToolkit);
+  yield* registerImageTool(
+    ComputerUseTool,
+    (payload) =>
+      built
+        .handle("computer_use", payload)
+        .pipe(Stream.unwrap, Stream.run(Sink.last()), Effect.flatMap(Effect.fromOption)),
+    (effect) =>
+      effect.pipe(
+        Effect.provideService(ComputerUse.ComputerUse, desktop),
+        Effect.provideService(ThreadManagementService.ThreadManagementService, threads),
+      ),
+    "computer_use",
+    (error) => (isOrchestratorMcpFailure(error) ? error.message : "Invalid live desktop request."),
+  );
 });
 
 const registerDeviceScreenshot = Effect.fn("McpHttpServer.registerDeviceScreenshot")(function* () {
@@ -1306,8 +1338,8 @@ const withToolResultCapture = Effect.fn("McpHttpServer.withToolResultCapture")(f
     ...server,
     addTool: Effect.fn("McpServer.addTool", { attributes: routineSpan })(function (options) {
       const toolName = options.tool.name;
-      // html_render tracks its own path/hash recovery with publish cleanup in HtmlRender.
-      if (toolName === HTML_RENDER_TOOL_NAME) {
+      // Live screenshots and typed text stay out of result recovery. HtmlRender owns its own recovery.
+      if (toolName === HTML_RENDER_TOOL_NAME || toolName === ComputerUseTool.name) {
         return server.addTool(options);
       }
       return server.addTool({
@@ -1500,6 +1532,11 @@ const imageToolRegistration = <Tools extends Record<string, Tool.Any>, A, E, R, 
     Layer.provide(McpToolAccess.HandlersLayer.layer(handlers)),
   );
 
+export const layerComputerUseToolkit = imageToolRegistration(
+  registerComputerUse(),
+  ComputerUseHandlers.layer,
+);
+
 export const layerHtmlToolkit = Layer.mergeAll(
   toolkitRegistration(HtmlRenderToolkit, HtmlHandlers.layerRender),
   imageToolRegistration(registerHtmlPreview(), HtmlHandlers.layerPreview),
@@ -1640,6 +1677,7 @@ export const layerTools = Layer.mergeAll(
   layerIssuesToolkit,
   layerDeviceToolkit,
   layerHtmlToolkit,
+  layerComputerUseToolkit.pipe(Layer.provide(ComputerUse.layer)),
   layerMessageToolkit,
   layerWebhookInboxToolkit,
 );
