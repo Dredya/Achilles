@@ -68,7 +68,7 @@ def wire(obj, opcode, data=b""):
 
 
 class Seat:
-    """A private Wayland connection for virtual buttons and ext-idle-notify v2.
+    """A private Wayland connection for virtual pointer input.
 
     Use compositor logical coordinates for motion. Absolute virtual pointer
     coordinates are ambiguous across rotated or disjoint outputs.
@@ -82,11 +82,8 @@ class Seat:
         )
         self.buffer = b""
         self.socket.sendall(wire(1, 1, struct.pack("=I", 2)) + wire(1, 0, struct.pack("=I", 3)))
-        required = {
-            b"wl_seat": (4, 1),
-            b"ext_idle_notifier_v1": (5, 2),
-            b"zwlr_virtual_pointer_manager_v1": (6, 2),
-        }
+        required = {b"wl_seat": (4, 1), b"zwlr_virtual_pointer_manager_v1": (5, 2)}
+        bindings = {}
         done = False
         while not done:
             for obj, opcode, payload in self.receive():
@@ -99,17 +96,13 @@ class Seat:
                         target, version = required.pop(name)
                         if struct.unpack("=I", payload[-4:])[0] < version:
                             raise Refused("Required Wayland protocol version unavailable.")
-                        self.socket.sendall(
-                            wire(2, 0, payload[:-4] + struct.pack("=II", version, target))
-                        )
+                        bindings[target] = payload[:-4] + struct.pack("=II", version, target)
         if required:
-            raise Refused("Wayland virtual pointer or input notifications unavailable.")
-        # One millisecond is intentional. A zero timeout never resumes on Hyprland.
-        self.socket.sendall(
-            wire(5, 2, struct.pack("=III", 7, 1, 4)) + wire(6, 0, struct.pack("=II", 4, 8))
-        )
-        self.ready = False
-        self.ignore_until = 0
+            raise Refused("Wayland virtual pointer unavailable.")
+        # Registry order varies, but the compositor rejects gaps in client object IDs.
+        for target in sorted(bindings):
+            self.socket.sendall(wire(2, 0, bindings[target]))
+        self.socket.sendall(wire(5, 0, struct.pack("=II", 4, 6)))
 
     def receive(self):
         chunk = self.socket.recv(65536)
@@ -125,26 +118,16 @@ class Seat:
             payload, self.buffer = self.buffer[8:size], self.buffer[size:]
             yield obj, opcode, payload
 
-    def input_event(self):
-        manual = False
-        for obj, opcode, _ in self.receive():
-            if obj == 7:
-                self.ready = True
-                if opcode == 1 and time.monotonic() > self.ignore_until:
-                    manual = True
-        return manual
-
     def send(self, op, *args):
-        self.ignore_until = time.monotonic() + 0.025
         stamp = int(time.monotonic() * 1000) & 0xFFFFFFFF
         payload = struct.pack("=I" + "i" * len(args), stamp, *args)
-        self.socket.sendall(wire(8, op, payload) + wire(8, 4))
+        self.socket.sendall(wire(6, op, payload) + wire(6, 4))
 
     def button(self, button, down):
         self.send(2, {"left": 272, "right": 273, "middle": 274}[button], int(down))
 
     def scroll(self, steps):
-        self.socket.sendall(wire(8, 5, struct.pack("=I", 0)))
+        self.socket.sendall(wire(6, 5, struct.pack("=I", 0)))
         self.send(7, 0, steps * 15 * 256, steps)
 
 
@@ -196,6 +179,7 @@ class Session:
         self.taken_over = False
         self.frame = None
         self.typing = False
+        self.focus_lost = False
         self.steps = 0
         self.repeats = 0
         self.previous = None
@@ -218,7 +202,7 @@ class Session:
             self.state = "active"
 
     def request(self, requested):
-        """Apply the server's reading of the user's messages. A takeover outranks it."""
+        """Apply the server's reading of the user's messages. An explicit pause outranks it."""
         if requested and not self.taken_over:
             self.turn_allowed = True
         elif self.requested and not requested:
@@ -237,7 +221,7 @@ class Session:
         ):
             self.stop()
         elif self.typing and line.startswith(b"activewindowv2>>"):
-            self.pause()
+            self.focus_lost = True
 
     def check(self):
         if time.monotonic() >= self.deadline:
@@ -246,6 +230,8 @@ class Session:
             raise Refused("Live desktop stopped. Do not retry.")
         if self.state == "paused":
             raise Refused("Paused. Wait for the user to resume, then observe again.")
+        if self.focus_lost:
+            raise Refused("Focus changed while typing. Observe again and check for partial input.")
 
     def consume(self, action):
         self.check()
@@ -268,8 +254,7 @@ class Session:
         self.repeats = self.repeats + 1 if signature == self.previous else 1
         self.previous = signature
         if self.repeats > 3:
-            self.pause()
-            raise Refused("Repeated action paused. Ask the user to take over.")
+            raise Refused("Repeated action refused. Observe again and try a different action.")
 
 
 def unlocked():
@@ -365,7 +350,6 @@ class Overlay:
         self.target = None
         self.pulse = 0
         self.top = True
-        self.last_pause = 0
         self.approved = False
         for monitor in monitors:
             win = layer(
@@ -442,15 +426,8 @@ class Overlay:
         Layer.set_anchor(self.bar, Layer.Edge.BOTTOM, self.top)
         self.top = not self.top
 
-    def takeover(self):
-        session.pause()
-        self.last_pause = time.monotonic()
-        self.show("Manual input · paused")
-
     def toggle_pause(self):
         if session.state == "paused":
-            if time.monotonic() - self.last_pause < 0.35:
-                return
             session.resume()
             self.show("Resumed · waiting for a fresh view")
         else:
@@ -537,18 +514,13 @@ def review(text, target):
 def move_to(target):
     x, y = cursor()
     steps = min(23, max(5, round(math.dist((x, y), target) / 38)))
-    expected = x, y
     for i in range(1, steps + 1):
         pump()
-        if cursor() != expected:
-            session.pause()
-            session.check()
         t = i / steps
         t = t * t * (3 - 2 * t)
         a, b = round(x + (target[0] - x) * t), round(y + (target[1] - y) * t)
         session.check()
         dispatch(f"cursor.move({{x={a},y={b}}})")
-        expected = cursor()
         pump(0.012)
     if cursor() != target:
         raise Refused("Cursor did not reach target. Observe again.")
@@ -556,7 +528,6 @@ def move_to(target):
 
 def type_text(text, focus):
     pump()
-    start = cursor()
     if active() != focus:
         raise Refused("Focus changed. Observe again before typing.")
     with subprocess.Popen(
@@ -569,17 +540,13 @@ def type_text(text, focus):
             proc.stdin.close()
             until = time.monotonic() + 4
             while proc.poll() is None:
-                seat.ignore_until = time.monotonic() + 0.025
                 pump(0.006)
-                if cursor() != start:
-                    overlay.takeover()
-                    session.check()
                 if time.monotonic() > until:
                     raise Refused("Keyboard timed out. Check for partial input.")
             if proc.returncode:
                 raise Refused("Keyboard failed. Check for partial input.")
         finally:
-            session.typing = False
+            session.typing = session.focus_lost = False
             if proc.poll() is None:
                 proc.kill()
 
@@ -665,12 +632,12 @@ def perform(action, frame):
             seat.send(0, direction * 256, 0)
             seat.send(0, -direction * 256, 0)
             pump(0.035)
-            if cursor() != mapped[0]:
-                raise Refused("Pointer moved. Observe again.")
     unlocked()
     pump()
     if any(overlay.covers(p) for p in mapped):
         raise Refused("Live controls cover this target. Observe again.")
+    if points and cursor() != mapped[0]:
+        raise Refused("Pointer moved. Observe again.")
     if op in ("drag", "click"):
         seat.button(button, True)
         try:
@@ -708,7 +675,7 @@ def perform(action, frame):
 
 def execute(action):
     if session.state == "pending":
-        while not (overlay.approved or session.turn_allowed) or not seat.ready:
+        while not (overlay.approved or session.turn_allowed):
             GLib.MainContext.default().iteration(True)
             session.check()
         session.check()
@@ -824,12 +791,8 @@ def main():
         for line in lines:
             session.compositor_event(line)
 
-    def manual():
-        if seat.input_event() and session.state == "active":
-            overlay.takeover()
-
     watch(events.fileno(), event)
-    watch(seat.socket.fileno(), manual)
+    watch(seat.socket.fileno(), lambda: list(seat.receive()))
     key = "achilles_stop_" + secrets.token_hex(6)
     if (
         ipc(
@@ -869,7 +832,7 @@ def main():
                         break
                     session.frame = None
                     if session.state == "review":
-                        session.pause()
+                        session.state = "active"
                     overlay.show(
                         "Paused · you have control"
                         if session.state == "paused"

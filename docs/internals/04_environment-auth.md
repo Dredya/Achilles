@@ -69,8 +69,10 @@ model.
   run. The server reads that request from stored messages and their provenance, so never accept
   it as a tool argument. The match is deliberately narrow because user messages can carry pasted
   text, and a miss only brings back the panel's prompt. The turn grant lives in the helper
-  process and clears on pause or stop. A request never restores it after a takeover. Never infer consent
-  from the action type because the same click can focus a field or authorize a payment.
+  process and clears on pause or stop. A request never restores it after a pause. Ordinary
+  mouse and keyboard input leaves the session active, so the helper must check the target
+  before acting and refuse the action if it has changed. Never infer consent from the action
+  type because the same click can focus a field or authorize a payment.
   Keep these images and input values out of the MCP result recovery cache. Provider transcripts
   can still contain both. A same-user process with independent desktop access is trusted.
 - **A project's worktree layout commands run only as a person approved them.** The commands come

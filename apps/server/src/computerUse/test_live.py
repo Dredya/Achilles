@@ -1,5 +1,6 @@
 """Run with /usr/bin/python -B -m unittest test_live from this directory."""
 
+import struct
 import unittest
 from unittest.mock import Mock, patch
 
@@ -33,6 +34,31 @@ class Coordinates(unittest.TestCase):
         for x, y in ((-1, 0), (1440, 0), (0, 810), (1.2, 0), (None, 0), (True, 1)):
             with self.assertRaises(live.Refused):
                 live.point(monitor, (1440, 810), x, y)
+
+
+class VirtualPointer(unittest.TestCase):
+    def test_binds_contiguous_objects_and_sends_to_the_pointer(self):
+        def advertised(name, interface, version):
+            text = interface + b"\0"
+            padded = text + b"\0" * (-len(text) % 4)
+            data = struct.pack("=II", name, len(text)) + padded + struct.pack("=I", version)
+            return live.wire(2, 0, data)
+
+        sock = Mock()
+        sock.recv.return_value = (
+            advertised(1, b"zwlr_virtual_pointer_manager_v1", 2)
+            + advertised(2, b"wl_seat", 9)
+            + live.wire(3, 0, bytes(4))
+        )
+        with (
+            patch.object(live.socket, "socket", return_value=sock),
+            patch.dict(live.os.environ, XDG_RUNTIME_DIR="/run", WAYLAND_DISPLAY="wayland-1"),
+        ):
+            seat = live.Seat()
+        sent = [c.args[0] for c in sock.sendall.call_args_list]
+        self.assertEqual([struct.unpack("=I", s[-4:])[0] for s in sent[1:]], [4, 5, 6])
+        seat.button("left", True)
+        self.assertEqual(struct.unpack_from("=I", sock.sendall.call_args.args[0])[0], 6)
 
 
 class Safety(unittest.TestCase):
@@ -138,14 +164,15 @@ class Safety(unittest.TestCase):
 
     def test_loop_budget_survives_fresh_frames(self):
         self.session.state = "active"
+        self.session.turn_allowed = True
         for index in range(3):
             self.session.frame = {"id": str(index)}
             self.session.consume(self.input | {"frame": str(index)})
         self.session.frame = {"id": "first"}
         with self.assertRaisesRegex(live.Refused, "Repeated"):
             self.session.consume(self.input)
-        self.assertEqual(self.session.state, "paused")
-        self.session.resume()
+        self.assertEqual(self.session.state, "active")
+        self.assertTrue(self.session.turn_allowed)
         self.session.steps = 60
         with self.assertRaisesRegex(live.Refused, "stopped"):
             self.session.consume({"action": "observe"})
@@ -179,6 +206,27 @@ class Safety(unittest.TestCase):
                 live.move_to((900, 700))
             self.assertEqual(send.call_count, 1)
 
+    def test_manual_motion_mid_animation_only_refuses_a_missed_target(self):
+        self.session.state = "active"
+        self.session.turn_allowed = True
+        target = (900, 700)
+        for end in (target, (901, 700)):
+            with (
+                self.subTest(end=end),
+                patch.object(live, "session", self.session, create=True),
+                patch.object(live, "cursor", side_effect=[(0, 0), end]),
+                patch.object(live, "dispatch") as send,
+                patch.object(live, "pump"),
+            ):
+                if end == target:
+                    live.move_to(target)
+                else:
+                    with self.assertRaisesRegex(live.Refused, "did not reach"):
+                        live.move_to(target)
+                self.assertEqual(send.call_args.args, ("cursor.move({x=900,y=700})",))
+            self.assertEqual(self.session.state, "active")
+            self.assertTrue(self.session.turn_allowed)
+
     def test_changed_focus_cancels_approved_action(self):
         self.session.state = "active"
         self.session.turn_allowed = True
@@ -195,6 +243,7 @@ class Safety(unittest.TestCase):
 
     def test_focus_change_mid_typing_terminates_keyboard_helper(self):
         self.session.state = "active"
+        self.session.turn_allowed = True
         proc = Mock()
         proc.poll.return_value = None
 
@@ -205,19 +254,19 @@ class Safety(unittest.TestCase):
 
         with (
             patch.object(live, "session", self.session, create=True),
-            patch.object(live, "seat", Mock(), create=True),
-            patch.object(live, "cursor", return_value=(20, 40)),
             patch.object(live, "active", return_value="original"),
             patch.object(live, "pump", side_effect=drain),
             patch.object(live.subprocess, "Popen") as spawn,
         ):
             spawn.return_value.__enter__.return_value = proc
-            with self.assertRaisesRegex(live.Refused, "Paused"):
+            with self.assertRaisesRegex(live.Refused, "Focus changed while typing"):
                 live.type_text("test", "original")
             proc.kill.assert_called_once()
-            self.assertFalse(self.session.typing)
+        self.assertFalse(self.session.typing)
+        self.assertTrue(self.session.turn_allowed)
+        self.session.consume({"action": "observe"})
 
-    def test_drag_releases_on_interruption(self):
+    def test_pointer_input_requires_the_exact_target_and_drag_releases_on_interruption(self):
         m = {"x": 0, "y": 0, "width": 512, "height": 512, "scale": 1, "transform": 0}
         frame = {"layout": {"DP-1": m}, "name": "DP-1", "active": "original", "size": (512, 512)}
         seat = Mock()
@@ -231,8 +280,15 @@ class Safety(unittest.TestCase):
             patch.object(live, "capture", return_value=(b"", frame["size"])),
             patch.object(live, "sample", return_value=[]),
             patch.object(live, "pump"),
-            patch.object(live, "move_to", side_effect=[None, live.Refused("stopped")]),
+            patch.object(live, "move_to", side_effect=[None] * 3 + [live.Refused("stopped")]),
+            patch.object(live, "cursor", return_value=(26, 12)) as position,
         ):
+            for action in ({}, {"action": "scroll", "steps": 1}):
+                with self.assertRaisesRegex(live.Refused, "Pointer moved"):
+                    live.perform(self.input | action, frame)
+            seat.button.assert_not_called()
+            seat.scroll.assert_not_called()
+            position.return_value = (25, 12)
             with self.assertRaisesRegex(live.Refused, "stopped"):
                 live.perform(self.input | {"action": "drag", "toX": 410, "toY": 409}, frame)
             self.assertEqual(

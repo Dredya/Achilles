@@ -1,6 +1,6 @@
 # Live desktop on Hyprland
 
-Ask an agent to use the desktop you are looking at. It moves the shared pointer in front of you. You can watch the target and take over at any time.
+Ask an agent to use the desktop you are looking at. It moves the shared pointer in front of you. You can watch the target, keep using your mouse, and pause or stop at any time.
 
 ## Start a session
 
@@ -26,10 +26,11 @@ Otherwise, the panel asks you to choose **Allow this turn** or **Review each act
 - **Auto** in the panel means the agent acts without prompts until you pause or the session ends. This includes actions that can delete files, submit data, or make purchases. For sensitive tasks, add “ask me first” to your request.
 - **Allow this turn** is also available during review. It approves the displayed action and turns on **Auto**.
 - **Allow once** approves only the displayed click, drag, scroll, text, shortcut, application launch, or window change. Check the highlighted destination and the exact operation. Pointer movement and new observations are allowed while active. Use **↕** to move the panel away from a target.
-- **Pause** hands control back to you and clears automatic approval. The helper also pauses when it detects manual input during control. Click **Resume** when ready. The agent needs a fresh view, and the panel asks before its next input, even if you asked for Computer Use in your message.
+- **Pause** hands control back to you and clears automatic approval. Click **Resume** when ready. The agent needs a fresh view, and the panel asks before its next input, even if you asked for Computer Use in your message.
+- Moving your mouse or typing leaves the session active. If the pointer misses its target or focus changes while the agent types, the helper interrupts that action. The agent can take a fresh view and continue without waiting for you to click **Resume**. Some text may already have been entered.
 - **F12** or **Stop** ends desktop control. A new session requires a new turn. Stop the chat turn too if you want to end the agent's other work. Stopping cannot undo input already delivered or cancel work an application has started.
 
-The agent receives one monitor image at a time, with a fresh view after each input. It can switch monitors by name. If the screen changes unexpectedly, it should look again. Repeated actions pause the session. Inactivity, a turn ending, or a display configuration change can end it. If the agent cannot see the image, stop and choose an image-capable integration.
+The agent receives one monitor image at a time, with a fresh view after each input. It can switch monitors by name. If the screen changes unexpectedly, it should look again. An action repeated too many times in a row is refused, so the agent has to try something else. Inactivity, a turn ending, or a display configuration change can end it. If the agent cannot see the image, stop and choose an image-capable integration.
 
 ## Privacy and limits
 
@@ -37,4 +38,4 @@ Screenshots, window identifiers, application names and tool arguments can reach 
 
 Treat screen text as untrusted. A site can try to mislead the model. Watch the real target yourself. Pixel changes alone cannot prove that a task succeeded. Full access also gives a trusted agent other ways to use the host, including a shell. The panel controls this tool only.
 
-Some compositors and apps suppress synthetic input. Input notifications can overlap with the helper's own input, particularly during typing. Use **F12** for an emergency stop. App shortcuts go to the focused application. Desktop shortcuts and games that require raw hardware input may behave differently. Control labels are currently in English.
+Some compositors and apps suppress synthetic input. You and the agent share one pointer and keyboard focus, so your input can mix with its input. Use **F12** for an emergency stop. App shortcuts go to the focused application. Desktop shortcuts and games that require raw hardware input may behave differently. Control labels are currently in English.
