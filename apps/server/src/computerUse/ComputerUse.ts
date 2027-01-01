@@ -63,7 +63,9 @@ export const Result = Schema.Union([
   Schema.Struct({ result: Schema.Literal("Stopped") }),
 ]);
 const encodeMessage = Schema.encodeEffect(
-  Schema.fromJsonString(Schema.Struct({ provider: Schema.String, action: Action })),
+  Schema.fromJsonString(
+    Schema.Struct({ provider: Schema.String, requested: Schema.Boolean, action: Action }),
+  ),
 );
 const decodeReply = Schema.decodeUnknownEffect(
   Schema.fromJsonString(
@@ -99,6 +101,8 @@ export class ComputerUse extends Context.Service<
     readonly execute: (
       owner: Owner,
       action: typeof Action.Type,
+      /** The user's own message in this turn asked for control, so the host panel need not prompt. */
+      requested: boolean,
     ) => Effect.Effect<typeof Result.Type, DesktopError>;
   }
 >()("t3/computerUse/ComputerUse") {}
@@ -226,10 +230,11 @@ const make = Effect.gen(function* () {
   const execute = Effect.fn("ComputerUse.execute")(function* (
     owner: Owner,
     action: typeof Action.Type,
+    requested: boolean,
   ) {
     const session = yield* claim(owner, action).pipe(gate.withPermits(1));
     if (!session) return { result: "Stopped" } as const;
-    const reply = yield* encodeMessage({ provider: owner.provider, action }).pipe(
+    const reply = yield* encodeMessage({ provider: owner.provider, requested, action }).pipe(
       Effect.flatMap((message) =>
         Queue.offer(session.input, new TextEncoder().encode(message + "\n")),
       ),

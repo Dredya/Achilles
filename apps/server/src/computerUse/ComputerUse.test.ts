@@ -57,19 +57,19 @@ it.effect.each(["tool", "helper", "run"] as const)(
       yield* Effect.gen(function* () {
         const service = yield* ComputerUse.ComputerUse;
         const early = { ...owner, runId: RunId.make("stopped-before-observe") };
-        yield* service.execute(early, { action: "stop" });
+        yield* service.execute(early, { action: "stop" }, false);
         expect(
-          (yield* Effect.flip(service.execute(early, { action: "observe" }))).message,
+          (yield* Effect.flip(service.execute(early, { action: "observe" }, false))).message,
         ).toContain("stopped");
-        const observe = service.execute(owner, { action: "observe" });
+        const observe = service.execute(owner, { action: "observe" }, false);
         const pending = yield* Effect.forkChild(Effect.flip(observe));
         yield* Deferred.await(connected);
         expect((yield* Effect.flip(observe)).message).toContain("Wait");
         const other = { ...owner, providerSessionId: "other" };
-        expect((yield* Effect.flip(service.execute(other, { action: "stop" }))).message).toContain(
-          "Another",
-        );
-        if (source === "tool") yield* service.execute(owner, { action: "stop" });
+        expect(
+          (yield* Effect.flip(service.execute(other, { action: "stop" }, false))).message,
+        ).toContain("Another");
+        if (source === "tool") yield* service.execute(owner, { action: "stop" }, false);
         else yield* Deferred.succeed(source === "run" ? revoked : exit, undefined);
         expect((yield* Fiber.join(pending)).message).toContain("stopped");
         expect((yield* Effect.flip(observe)).message).toContain("stopped");

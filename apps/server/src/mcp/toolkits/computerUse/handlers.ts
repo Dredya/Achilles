@@ -2,8 +2,9 @@ import { OrchestratorMcpFailure } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 
 import * as ComputerUse from "../../../computerUse/ComputerUse.ts";
+import { requestsDesktop } from "../../../computerUse/desktopRequest.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
-import { assertFullAccess, readCaller } from "../../threadAccess.ts";
+import { assertFullAccess, readCaller, unavailable } from "../../threadAccess.ts";
 import { ComputerUseToolkit } from "./tools.ts";
 
 export const layer = McpToolAccess.toLayer(ComputerUseToolkit, {
@@ -14,7 +15,7 @@ export const layer = McpToolAccess.toLayer(ComputerUseToolkit, {
         context,
         "Live desktop requires a full-access thread outside plan mode.",
       );
-      const { scope, caller } = context;
+      const { scope, caller, threads } = context;
       if (
         !scope.thread ||
         scope.thread.subagent ||
@@ -31,6 +32,16 @@ export const layer = McpToolAccess.toLayer(ComputerUseToolkit, {
         });
       }
       const desktop = yield* ComputerUse.ComputerUse;
+      const requested =
+        input.action !== "stop" &&
+        requestsDesktop(
+          (yield* threads
+            .getThreadRecords(caller.id, ["messages"], {
+              messageRoles: ["user"],
+              messageRunIds: [caller.activeRunId],
+            })
+            .pipe(Effect.mapError(unavailable))).messages,
+        );
       return yield* desktop
         .execute(
           {
@@ -40,6 +51,7 @@ export const layer = McpToolAccess.toLayer(ComputerUseToolkit, {
             provider: `${caller.providerInstanceId} · ${caller.modelSelection.model}`,
           },
           input,
+          requested,
         )
         .pipe(
           Effect.mapError(

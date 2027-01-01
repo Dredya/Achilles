@@ -191,6 +191,9 @@ def shortcut(value):
 class Session:
     def __init__(self):
         self.state = "pending"
+        self.turn_allowed = False
+        self.requested = False
+        self.taken_over = False
         self.frame = None
         self.typing = False
         self.steps = 0
@@ -200,16 +203,27 @@ class Session:
 
     def stop(self, *_):
         self.state = "stopped"
+        self.turn_allowed = False
         self.frame = None
 
     def pause(self):
         if self.state in ("active", "review"):
             self.state = "paused"
+            self.turn_allowed = False
+            self.taken_over = True
             self.frame = None
 
     def resume(self):
         if self.state == "paused":
             self.state = "active"
+
+    def request(self, requested):
+        """Apply the server's reading of the user's messages. A takeover outranks it."""
+        if requested and not self.taken_over:
+            self.turn_allowed = True
+        elif self.requested and not requested:
+            self.turn_allowed = False
+        self.requested = requested
 
     def compositor_event(self, line):
         if line.startswith(
@@ -396,17 +410,24 @@ class Overlay:
             row.append(widget)
             return widget
 
-        self.allow = button("Start", "go", self.approve)
+        self.allow = button("Review each action", "go", self.approve)
+        self.allow_turn = button("Allow this turn", "turn", lambda: self.approve(for_turn=True))
+        self.allow_turn.set_tooltip_text(
+            "Allow all desktop actions until you pause or this turn ends"
+        )
         self.toggle = button("Pause", "pause", self.toggle_pause)
         button("Stop  F12", "stop", session.stop)
         swap = button("↕", "swap", self.swap)
         swap.set_tooltip_text("Move controls to the opposite edge")
         self.bar.set_child(row)
-        self.show(
-            "Share this desktop with the model? Screenshots may include private data. "
-            "Review each input before it runs.",
-            "Start",
-        )
+        if session.turn_allowed:
+            self.show("Starting at your request")
+        else:
+            self.show(
+                "Screenshots may include private data. “Allow this turn” lets the model "
+                "control your desktop without asking again.",
+                "Review each action",
+            )
         self.bar.present()
 
     def covers(self, point):
@@ -436,16 +457,18 @@ class Overlay:
             session.pause()
             self.show("Paused · you have control")
 
-    def approve(self):
+    def approve(self, *, for_turn=False):
         if self.allow.get_visible() and session.state in ("pending", "review"):
+            session.turn_allowed = for_turn
             self.approved = True
 
     def show(self, text, approve=None, target=None):
         self.target = target
-        self.label.set_text(text)
+        self.label.set_text("Auto · " + text if session.turn_allowed else text)
         self.toggle.set_visible(session.state != "pending")
         self.toggle.set_label("Resume" if session.state == "paused" else "Pause")
         self.allow.set_visible(bool(approve))
+        self.allow_turn.set_visible(bool(approve))
         self.allow.set_label(approve or "")
         self.bar.set_default_size(-1, -1)
         self.approved = False
@@ -498,6 +521,8 @@ def pump(seconds=0):
 
 def review(text, target):
     session.check()
+    if session.turn_allowed:
+        return
     session.state = "review"
     overlay.show(text, "Allow once", target)
     while not overlay.approved:
@@ -683,7 +708,7 @@ def perform(action, frame):
 
 def execute(action):
     if session.state == "pending":
-        while not overlay.approved or not seat.ready:
+        while not (overlay.approved or session.turn_allowed) or not seat.ready:
             GLib.MainContext.default().iteration(True)
             session.check()
         session.check()
@@ -818,15 +843,16 @@ def main():
         if not any(b["key"].upper() == "F12" and b["locked"] for b in query("binds")):
             raise Refused("Emergency stop binding unavailable.")
         initial = json.loads(sys.stdin.readline())
+        session.request(initial["requested"])
         overlay = Overlay(initial["provider"])
-        queue = [initial["action"]]
+        queue = [initial]
 
         def read():
             line = sys.stdin.readline()
             if not line:
                 session.stop()
             else:
-                queue.append(json.loads(line)["action"])
+                queue.append(json.loads(line))
 
         watch(sys.stdin.fileno(), read)
         while session.state != "stopped":
@@ -835,7 +861,9 @@ def main():
                 break
             if queue:
                 try:
-                    reply(execute(queue.pop(0)))
+                    message = queue.pop(0)
+                    session.request(message["requested"])
+                    reply(execute(message["action"]))
                 except (Refused, subprocess.SubprocessError, GLib.Error) as error:
                     if session.state == "stopped":
                         break

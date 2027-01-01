@@ -73,6 +73,69 @@ class Safety(unittest.TestCase):
             with self.assertRaisesRegex(live.Refused, "stopped"):
                 self.session.consume(request)
 
+    def test_turn_approval_skips_later_prompts_until_takeover(self):
+        self.session.state = "active"
+        overlay = Mock()
+        prompts = []
+
+        def decide(text, approve=None, target=None):
+            overlay.approved = False
+            if approve:
+                prompts.append(text)
+                live.Overlay.approve(overlay, for_turn=text == "Type")
+
+        overlay.show.side_effect = decide
+        with (
+            patch.object(live, "session", self.session, create=True),
+            patch.object(live, "overlay", overlay, create=True),
+            patch.object(live, "pump"),
+        ):
+            for operation in ("Click", "Type", "Key", "Scroll"):
+                live.review(operation, None)
+            self.assertEqual(prompts, ["Click", "Type"])
+            self.session.pause()
+            with self.assertRaisesRegex(live.Refused, "Paused"):
+                live.review("Click", None)
+            self.session.resume()
+            live.review("Click", None)
+            self.assertEqual(prompts, ["Click", "Type", "Click"])
+
+    def test_user_request_starts_and_acts_without_prompts_until_takeover(self):
+        self.session.request(True)
+        overlay = Mock(approved=False)
+        frame = {"id": "first", "name": "DP-1", "data": b""}
+        with (
+            patch.object(live, "session", self.session, create=True),
+            patch.object(live, "overlay", overlay, create=True),
+            patch.object(live, "seat", Mock(ready=True), create=True),
+            patch.object(live, "pump"),
+            patch.object(live, "unlocked"),
+            patch.object(live, "layout", return_value={"DP-1": {}}),
+            patch.object(live, "query", return_value=[{"name": "DP-1", "focused": True}]),
+            patch.object(live, "active", return_value="0x1"),
+            patch.object(live, "windows", return_value={}),
+            patch.object(live, "capture", return_value=(b"png", (10, 10))),
+        ):
+            self.assertEqual(live.execute({"action": "observe"})["monitor"], "DP-1")
+            self.assertEqual(self.session.state, "active")
+            live.review("Click", None)
+            self.assertFalse(any(len(c.args) > 1 for c in overlay.show.call_args_list))
+            self.session.frame = frame
+            with self.assertRaisesRegex(live.Refused, "stale frame"):
+                self.session.consume(self.input | {"frame": "old"})
+        self.session.pause()
+        self.session.resume()
+        self.session.request(True)
+        self.assertFalse(self.session.turn_allowed)
+
+    def test_withdrawn_request_restores_prompts_but_keeps_a_local_grant(self):
+        self.session.turn_allowed = True
+        self.session.request(False)
+        self.assertTrue(self.session.turn_allowed)
+        self.session.request(True)
+        self.session.request(False)
+        self.assertFalse(self.session.turn_allowed)
+
     def test_loop_budget_survives_fresh_frames(self):
         self.session.state = "active"
         for index in range(3):
@@ -117,9 +180,11 @@ class Safety(unittest.TestCase):
             self.assertEqual(send.call_count, 1)
 
     def test_changed_focus_cancels_approved_action(self):
+        self.session.state = "active"
+        self.session.turn_allowed = True
         frame = {"layout": {"DP-1": {}}, "name": "DP-1", "active": "old", "size": (512, 512)}
         with (
-            patch.object(live, "review"),
+            patch.object(live, "session", self.session, create=True),
             patch.object(live, "layout", return_value=frame["layout"]),
             patch.object(live, "active", return_value="new"),
             patch.object(live, "type_text") as send,

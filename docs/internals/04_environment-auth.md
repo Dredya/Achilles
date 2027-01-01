@@ -60,11 +60,17 @@ model.
   picks its own modes, so only a caller at the broadest mode a thread may run in here (full access,
   or an administrator's ceiling below it) can start or change runs, change what workflows store, or
   read webhook paths. Narrower callers can still read runs.
-- **Live desktop consent belongs to the host seat.** A thread credential can request the
+- **Live desktop consent comes from the user's words or the host seat.** A thread credential can request the
   [native helper](../../apps/server/src/computerUse/live.py) only during a local full-access
   turn. It cannot grant consent, resume control, or approve an input. An image is untrusted
-  evidence. The helper checks a single-use frame and requires local review of every operation
-  beyond motion and observation because the same click can focus a field or authorize a payment.
+  evidence. The helper checks a single-use frame for every input. Actions beyond motion and
+  observation need a grant from the host panel or from
+  [the user's typed request](../../apps/server/src/computerUse/desktopRequest.ts) in the active
+  run. The server reads that request from stored messages and their provenance, so never accept
+  it as a tool argument. The match is deliberately narrow because user messages can carry pasted
+  text, and a miss only brings back the panel's prompt. The turn grant lives in the helper
+  process and clears on pause or stop. A request never restores it after a takeover. Never infer consent
+  from the action type because the same click can focus a field or authorize a payment.
   Keep these images and input values out of the MCP result recovery cache. Provider transcripts
   can still contain both. A same-user process with independent desktop access is trusted.
 - **A project's worktree layout commands run only as a person approved them.** The commands come

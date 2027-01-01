@@ -1,5 +1,13 @@
 import { expect, it } from "@effect/vitest";
-import { EnvironmentId, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
+import {
+  EnvironmentId,
+  MessageId,
+  type OrchestrationV2ConversationMessage,
+  ProviderInstanceId,
+  RunId,
+  ThreadId,
+} from "@t3tools/contracts";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { McpSchema, McpServer } from "effect/ai";
@@ -8,7 +16,7 @@ import * as ComputerUse from "../../../computerUse/ComputerUse.ts";
 import * as ThreadManagement from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as McpHttpServer from "../../McpHttpServer.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
-import { liveThreadShell } from "../../McpToolAccess.testkit.ts";
+import { idleThreadProjection, liveThreadShell } from "../../McpToolAccess.testkit.ts";
 
 const threadId = ThreadId.make("desktop-thread");
 const client = McpSchema.McpServerClient.of({
@@ -48,6 +56,7 @@ const registration = (
   provider: string,
   execute: ComputerUse.ComputerUse["Service"]["execute"],
   modes: Parameters<typeof liveThreadShell>[1] = {},
+  messages: ReadonlyArray<OrchestrationV2ConversationMessage> = [],
 ) =>
   McpHttpServer.layerComputerUseToolkit.pipe(
     Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
@@ -59,6 +68,11 @@ const registration = (
             ...liveThreadShell(id, modes),
             providerInstanceId: ProviderInstanceId.make(provider),
             modelSelection: { instanceId: ProviderInstanceId.make(provider), model: "vision" },
+          }),
+        getThreadRecords: (id, _fields, filter) =>
+          Effect.succeed({
+            ...idleThreadProjection(liveThreadShell(id)),
+            messages: messages.filter(({ runId }) => filter?.messageRunIds?.includes(runId!)),
           }),
       }),
     ),
@@ -140,3 +154,47 @@ it.effect.each([
     Effect.provide(registration("codex", () => Effect.die("must not start"), modes)),
   ),
 );
+
+it.effect.each([
+  { run: "run:mcp-test", requested: true },
+  { run: "run:earlier", requested: false },
+])("reads the user's request from the current turn only: $run", ({ run, requested }) => {
+  const calls: Array<readonly [string, boolean]> = [];
+  const at = DateTime.makeUnsafe(0);
+  return Effect.gen(function* () {
+    yield* call(context("codex"), { action: "observe" });
+    yield* call(context("codex"), { action: "stop" });
+    expect(calls).toEqual([
+      ["observe", requested],
+      ["stop", false],
+    ]);
+  }).pipe(
+    Effect.provide(
+      registration(
+        "codex",
+        (_, input, asked) =>
+          Effect.sync(() => {
+            calls.push([input.action, asked]);
+            return { result: "Stopped" as const };
+          }),
+        {},
+        [
+          {
+            id: MessageId.make("message"),
+            threadId,
+            runId: RunId.make(run),
+            nodeId: null,
+            role: "user",
+            text: "Use computer use to open the calculator",
+            attachments: [],
+            streaming: false,
+            createdBy: "user",
+            creationSource: "web",
+            createdAt: at,
+            updatedAt: at,
+          },
+        ],
+      ),
+    ),
+  );
+});
